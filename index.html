@@ -676,6 +676,17 @@ html, body {
   const peel = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.06, 1.5), new THREE.MeshStandardMaterial({ color: 0xd9a05b }));
   peel.position.set(0.45, 1.2, 0.55); peel.visible = false; habipGroup.add(peel);
 
+  // ================= 3D PLAYER AVATAR (VISIBLE DURING CHASE) =================
+  const playerGroup = new THREE.Group();
+  playerGroup.visible = false;
+  scene.add(playerGroup);
+  const pBody = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.92, 0.36), new THREE.MeshStandardMaterial({ color: 0x3b82f6 }));
+  pBody.position.y = 0.92; playerGroup.add(pBody);
+  const pHead = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), new THREE.MeshStandardMaterial({ color: 0xf1c29b }));
+  pHead.position.y = 1.62; playerGroup.add(pHead);
+  const pHair = new THREE.Mesh(new THREE.SphereGeometry(0.25, 14, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), hairMat);
+  pHair.position.y = 1.66; playerGroup.add(pHair);
+
   // ================= GAMEPLAY & CONTROLS =================
   let mode = 'title';
   let hp = 100, anger = 0;
@@ -739,6 +750,7 @@ html, body {
     selectedBread = null; selectedPrice = 0; dlgStage = 0; wasInside = false;
     pState.x = -3.2; pState.z = -12; pState.yaw = Math.PI * 0.85; pState.pitch = -0.04;
     habipGroup.position.set(-14.6, 0, 1.6); peel.visible = false;
+    playerGroup.visible = false;
     runBtn.classList.add('hidden'); sprintHold = false; sprintBurstUntil = 0;
     questPill.textContent = "Tütüncü Mehmetefendi Cd. — Tarihi Göztepe Fırını'na yürü";
     updateHud();
@@ -818,11 +830,12 @@ html, body {
           actionBtn.classList.add('hidden');
           runBtn.classList.remove('hidden');
           mode = 'chase';
-          chaseStart = performance.now() + 1000; // 1s head start
+          chaseStart = performance.now() + 1600; // 1.6s head start
           habipGroup.position.set(-15.4, 0, 1.8);
           pState.x = Math.max(pState.x, -11.5);
-          pState.yaw = -Math.PI / 2; // Face open exit doorway
+          pState.yaw = -Math.PI / 2;
           pState.pitch = -0.02;
+          playerGroup.visible = true;
           peel.visible = true;
           questPill.textContent = '🚨 HABİP KOVALIYOR! KAÇ BUTONUNA BAS!';
           return;
@@ -877,12 +890,13 @@ html, body {
           moveX = (-Math.sin(pState.yaw) * fwd + Math.cos(pState.yaw) * strafe) * spd;
           moveZ = (-Math.cos(pState.yaw) * fwd - Math.sin(pState.yaw) * strafe) * spd;
         } else if (isSprinting) {
-          if (pState.x < -5.8) {
-            const tx = -4.8 - pState.x, tz = 0 - pState.z, td = Math.hypot(tx, tz) || 1;
+          if (pState.x < -4.5) {
+            const tx = -3.5 - pState.x, tz = 0 - pState.z, td = Math.hypot(tx, tz) || 1;
             moveX = (tx / td) * spd; moveZ = (tz / td) * spd;
           } else {
-            moveX = -Math.sin(pState.yaw) * spd;
-            moveZ = -Math.cos(pState.yaw) * spd;
+            // Sprint straight down Tütüncü Mehmetefendi Cd. sidewalk
+            moveX = 0;
+            moveZ = -spd;
           }
         }
         const nx = pState.x + moveX;
@@ -909,6 +923,10 @@ html, body {
         const nowC = performance.now();
         if (nowC - (habipGroup.userData.beat || 0) > 420) { habipGroup.userData.beat = nowC; sfx.chaseBeat(); }
         peel.rotation.x = Math.sin(nowC * 0.015) * 0.5;
+        habipGroup.position.y = Math.abs(Math.sin(nowC * 0.014)) * 0.14;
+        playerGroup.position.set(pState.x, Math.abs(Math.sin(nowC * 0.016)) * 0.12, pState.z);
+        playerGroup.lookAt(habipGroup.position.x, 0, habipGroup.position.z);
+
         if (nowC >= chaseStart) {
           let targetX = pState.x, targetZ = pState.z;
           if (habipGroup.position.x < -7.0 && pState.x >= -7.0) {
@@ -918,7 +936,7 @@ html, body {
           const dz = targetZ - habipGroup.position.z;
           const td = Math.hypot(dx, dz) || 1;
           const elapsedSec = (nowC - chaseStart) / 1000;
-          const hSpd = 0.09 + elapsedSec * 0.003;
+          const hSpd = 0.068 + elapsedSec * 0.0012;
           habipGroup.position.x += (dx / td) * hSpd;
           habipGroup.position.z += (dz / td) * hSpd;
         }
@@ -927,6 +945,7 @@ html, body {
         questPill.textContent = `🚨 HABİP ARKANDA! (${d.toFixed(1)}m) — KAÇ!`;
         if (d < 1.05) {
           mode = 'over'; controls.classList.add('hidden'); runBtn.classList.add('hidden'); sfx.evicted();
+          habipGroup.position.y = 0; playerGroup.position.y = 0;
           document.getElementById('endIcon').textContent = '🤬🧹';
           document.getElementById('endTitle').textContent = 'YAKALANDIN!';
           document.getElementById('endSub').textContent = "Habip seni Tütüncü Mehmetefendi Caddesi'nde yakaladı!";
@@ -947,10 +966,19 @@ html, body {
       }
     }
 
-    camera.position.set(pState.x, 1.65, pState.z);
-    camera.rotation.order = 'YXZ';
-    camera.rotation.y = pState.yaw;
-    camera.rotation.x = pState.pitch;
+    if (mode === 'chase') {
+      // Cinematic 3rd-person chase camera showing both player & angry Habip behind!
+      camera.rotation.order = 'YXZ';
+      camera.position.set(pState.x + 4.2, 2.7, pState.z - 4.4);
+      const midX = (pState.x + habipGroup.position.x) * 0.5;
+      const midZ = (pState.z + habipGroup.position.z) * 0.5;
+      camera.lookAt(midX, 1.15, midZ);
+    } else {
+      camera.position.set(pState.x, 1.65, pState.z);
+      camera.rotation.order = 'YXZ';
+      camera.rotation.y = pState.yaw;
+      camera.rotation.x = pState.pitch;
+    }
 
     renderer.render(scene, camera);
     requestAnimationFrame(animate);
