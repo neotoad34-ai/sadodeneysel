@@ -686,7 +686,7 @@ html, body {
   runBtn.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     sprintHold = true;
-    sprintBurstUntil = performance.now() + 650;
+    sprintBurstUntil = performance.now() + 900;
   });
   const endSprint = () => { sprintHold = false; };
   runBtn.addEventListener('pointerup', endSprint);
@@ -817,7 +817,13 @@ html, body {
           controls.classList.remove('hidden');
           actionBtn.classList.add('hidden');
           runBtn.classList.remove('hidden');
-          mode = 'chase'; chaseStart = performance.now(); peel.visible = true;
+          mode = 'chase';
+          chaseStart = performance.now() + 1000; // 1s head start
+          habipGroup.position.set(-15.4, 0, 1.8);
+          pState.x = Math.max(pState.x, -11.5);
+          pState.yaw = -Math.PI / 2; // Face open exit doorway
+          pState.pitch = -0.02;
+          peel.visible = true;
           questPill.textContent = '🚨 HABİP KOVALIYOR! KAÇ BUTONUNA BAS!';
           return;
         }
@@ -865,15 +871,14 @@ html, body {
       const isSprinting = mode === 'chase' && (sprintHold || performance.now() < sprintBurstUntil);
       const mag = Math.hypot(fwd, strafe);
       if (mag > 0.1 || isSprinting) {
-        const spd = isSprinting ? 0.135 : 0.088;
+        const spd = isSprinting ? 0.16 : 0.088;
         let moveX = 0, moveZ = 0;
         if (mag > 0.1) {
           moveX = (-Math.sin(pState.yaw) * fwd + Math.cos(pState.yaw) * strafe) * spd;
           moveZ = (-Math.cos(pState.yaw) * fwd - Math.sin(pState.yaw) * strafe) * spd;
         } else if (isSprinting) {
-          // Auto-steer out the bakery door onto Tütüncü Mehmetefendi Cd. if joystick isn't held
-          if (pState.x < -6.2) {
-            const tx = -5.5 - pState.x, tz = 0 - pState.z, td = Math.hypot(tx, tz) || 1;
+          if (pState.x < -5.8) {
+            const tx = -4.8 - pState.x, tz = 0 - pState.z, td = Math.hypot(tx, tz) || 1;
             moveX = (tx / td) * spd; moveZ = (tz / td) * spd;
           } else {
             moveX = -Math.sin(pState.yaw) * spd;
@@ -903,23 +908,24 @@ html, body {
       if (mode === 'chase') {
         const nowC = performance.now();
         if (nowC - (habipGroup.userData.beat || 0) > 420) { habipGroup.userData.beat = nowC; sfx.chaseBeat(); }
-        // Route Habip through bakery doorway (-6.8, 0) if he's inside and player is outside
-        let targetX = pState.x, targetZ = pState.z;
-        if (habipGroup.position.x < -7.0 && pState.x >= -7.0) {
-          targetX = -6.6; targetZ = 0;
-        }
-        const dx = targetX - habipGroup.position.x;
-        const dz = targetZ - habipGroup.position.z;
-        const td = Math.hypot(dx, dz) || 1;
-        const elapsedSec = (nowC - chaseStart) / 1000;
-        const hSpd = 0.095 + elapsedSec * 0.0045;
-        habipGroup.position.x += (dx / td) * hSpd;
-        habipGroup.position.z += (dz / td) * hSpd;
         peel.rotation.x = Math.sin(nowC * 0.015) * 0.5;
+        if (nowC >= chaseStart) {
+          let targetX = pState.x, targetZ = pState.z;
+          if (habipGroup.position.x < -7.0 && pState.x >= -7.0) {
+            targetX = -6.6; targetZ = 0;
+          }
+          const dx = targetX - habipGroup.position.x;
+          const dz = targetZ - habipGroup.position.z;
+          const td = Math.hypot(dx, dz) || 1;
+          const elapsedSec = (nowC - chaseStart) / 1000;
+          const hSpd = 0.09 + elapsedSec * 0.003;
+          habipGroup.position.x += (dx / td) * hSpd;
+          habipGroup.position.z += (dz / td) * hSpd;
+        }
 
         const d = Math.hypot(pState.x - habipGroup.position.x, pState.z - habipGroup.position.z);
         questPill.textContent = `🚨 HABİP ARKANDA! (${d.toFixed(1)}m) — KAÇ!`;
-        if (d < 1.15) {
+        if (d < 1.05) {
           mode = 'over'; controls.classList.add('hidden'); runBtn.classList.add('hidden'); sfx.evicted();
           document.getElementById('endIcon').textContent = '🤬🧹';
           document.getElementById('endTitle').textContent = 'YAKALANDIN!';
