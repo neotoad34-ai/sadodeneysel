@@ -406,23 +406,61 @@ html, body {
 
   let soundOn = true;
   let audioCtx = null;
-  function playTone(freq, dur = 0.1, type = 'sine', vol = 0.08) {
-    if (!soundOn) return;
+  function getCtx() {
+    if (!soundOn) return null;
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      o.type = type;
-      o.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      g.gain.setValueAtTime(vol, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-      o.connect(g);
-      g.connect(audioCtx.destination);
-      o.start();
-      o.stop(audioCtx.currentTime + dur);
-    } catch {}
+      return audioCtx;
+    } catch { return null; }
   }
+  function playTone(freq, dur = 0.1, type = 'sine', vol = 0.08, delay = 0) {
+    const c = getCtx();
+    if (!c) return;
+    const t = c.currentTime + delay;
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g);
+    g.connect(c.destination);
+    o.start(t);
+    o.stop(t + dur + 0.02);
+  }
+  const sfx = {
+    step: () => playTone(125 + Math.random() * 25, 0.045, 'triangle', 0.045),
+    doorBell: () => {
+      playTone(659.25, 0.16, 'sine', 0.09, 0);
+      playTone(523.25, 0.24, 'sine', 0.09, 0.12);
+    },
+    breadPick: () => {
+      playTone(523.25, 0.08, 'triangle', 0.08, 0);
+      playTone(659.25, 0.11, 'triangle', 0.08, 0.07);
+    },
+    habipTalk: (ang) => {
+      const f = ang >= 60 ? 140 : ang >= 30 ? 185 : 220;
+      const tp = ang >= 60 ? 'sawtooth' : 'triangle';
+      playTone(f, 0.06, tp, 0.06, 0);
+      playTone(f * 1.15, 0.06, tp, 0.05, 0.07);
+    },
+    angry: () => {
+      playTone(110, 0.16, 'sawtooth', 0.11, 0);
+      playTone(82, 0.24, 'sawtooth', 0.11, 0.1);
+    },
+    chaseBeat: () => {
+      playTone(150, 0.09, 'square', 0.07, 0);
+      playTone(210, 0.09, 'square', 0.06, 0.14);
+    },
+    evicted: () => {
+      [196, 185, 174.6, 164.8].forEach((f, i) => playTone(f, 0.18, 'sawtooth', 0.09, i * 0.15));
+    },
+    win: () => {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.18, 'triangle', 0.1, i * 0.1));
+    },
+  };
 
   document.getElementById('btnSound').onclick = () => {
     soundOn = !soundOn;
@@ -544,7 +582,7 @@ html, body {
       selectedBread = btn.dataset.bread;
       selectedPrice = Number(btn.dataset.price);
       breadOverlay.classList.add('hidden');
-      playTone(620, 0.09, 'triangle', 0.08);
+      sfx.breadPick();
       questPill.textContent = `${selectedBread} aldın! Şimdi kasadaki Habip'le konuş`;
     };
   });
@@ -639,6 +677,7 @@ html, body {
     ava.textContent = anger >= 70 ? '🤬' : anger >= 35 ? '😠' : '🧔';
     mood.textContent = anger >= 70 ? 'Durum: PATLAMAK ÜZERE!' : anger >= 35 ? 'Durum: Sinirleniyor' : 'Durum: Sakin';
     document.getElementById('habipText').textContent = data.habip;
+    sfx.habipTalk(anger);
 
     const box = document.getElementById('dlgChoices');
     box.innerHTML = '';
@@ -653,9 +692,9 @@ html, body {
 
         if (ch.anger > 0) {
           shake = 12;
-          playTone(180, 0.2, 'sawtooth', 0.1);
+          sfx.angry();
         } else {
-          playTone(620, 0.1, 'triangle', 0.08);
+          sfx.breadPick();
         }
 
         if (anger >= 100 || hp <= 0) {
@@ -688,6 +727,7 @@ html, body {
 
   function triggerEvicted() {
     mode = 'over';
+    sfx.evicted();
     controls.classList.add('hidden');
     document.getElementById('endIcon').textContent = '🤬🧹';
     document.getElementById('endTitle').textContent = 'KOVULDUN!';
@@ -699,9 +739,7 @@ html, body {
   function winGame() {
     mode = 'win';
     controls.classList.add('hidden');
-    playTone(523, 0.14, 'triangle', 0.1);
-    setTimeout(() => playTone(659, 0.14, 'triangle', 0.1), 110);
-    setTimeout(() => playTone(784, 0.22, 'triangle', 0.1), 220);
+    sfx.win();
     document.getElementById('endIcon').textContent = '🥖🏆';
     document.getElementById('endTitle').textContent = 'EKMEĞİ ALDIN!';
     document.getElementById('endSub').textContent =
@@ -717,11 +755,12 @@ html, body {
       player.x = 180;
       player.y = 500;
       questPill.textContent = selectedBread ? "Kasadaki Habip'le konuş" : 'Ekmek raflarından ekmek seç';
-      playTone(440, 0.08, 'sine', 0.07);
+      sfx.doorBell();
     } else if (currentAction === 'exit') {
       scene = 'street';
       player.x = 175;
       player.y = 485;
+      sfx.doorBell();
       questPill.textContent = "Tütüncü Mehmetefendi Cd. — Tarihi Göztepe Fırını'na yürü";
     } else if (currentAction === 'bread') {
       breadOverlay.classList.remove('hidden');
@@ -1007,6 +1046,11 @@ html, body {
       const spd = 2.7;
       player.x += mx * spd;
       player.y += my * spd;
+      const nowMs = performance.now();
+      if (mag > 0.15 && nowMs - (player.lastStep || 0) > 240) {
+        player.lastStep = nowMs;
+        sfx.step();
+      }
 
       if (scene === 'street') {
         player.x = Math.max(150, Math.min(202, player.x));
@@ -1025,6 +1069,11 @@ html, body {
 
       // Chase logic
       if (mode === 'chase') {
+        const nowC = performance.now();
+        if (nowC - (habip.lastBeat || 0) > 450) {
+          habip.lastBeat = nowC;
+          sfx.chaseBeat();
+        }
         const dx = player.x - habip.x;
         const dy = player.y - habip.y;
         const dist = Math.hypot(dx, dy);
