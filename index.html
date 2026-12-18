@@ -3,19 +3,17 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#141118" />
-<title>sadodeneysel — Tarihi Göztepe Fırını</title>
+<meta name="theme-color" content="#12141c" />
+<title>sadodeneysel 3D — Tarihi Göztepe Fırını</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet" />
 <style>
 :root {
-  --bg: #110f16;
-  --panel: rgba(18, 15, 24, 0.92);
+  --panel: rgba(16, 14, 22, 0.92);
   --border: rgba(255, 255, 255, 0.14);
   --gold: #f5c451;
   --red: #ff3b5c;
-  --green: #2ee59d;
   --text: #f7f4fb;
   --muted: #a69bb8;
 }
@@ -25,7 +23,7 @@ html, body {
   width: 100%;
   overflow: hidden;
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  background: #0b0a0f;
+  background: #0b0d14;
   color: var(--text);
 }
 .hidden { display: none !important; }
@@ -33,14 +31,10 @@ html, body {
 #gameWrap {
   position: relative;
   width: 100%;
-  max-width: 480px;
   height: 100dvh;
-  margin: 0 auto;
   overflow: hidden;
-  background: #1a1c24;
-  box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
 }
-#gameCanvas {
+#glCanvas {
   display: block;
   width: 100%;
   height: 100%;
@@ -50,60 +44,35 @@ html, body {
 /* ================= TOP HUD ================= */
 .hud {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
+  top: 0; left: 0; right: 0;
   z-index: 10;
   padding: calc(8px + env(safe-area-inset-top)) 10px 6px;
   pointer-events: none;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  max-width: 540px;
+  margin: 0 auto;
 }
-.hud-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.bars {
-  display: flex;
-  gap: 6px;
-  flex: 1;
-}
+.hud-row { display: flex; align-items: center; gap: 8px; }
+.bars { display: flex; gap: 6px; flex: 1; }
 .bar-box {
   flex: 1;
-  background: rgba(12, 10, 18, 0.84);
+  background: rgba(12, 10, 18, 0.82);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 5px 8px;
   backdrop-filter: blur(8px);
 }
-.bar-label {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.68rem;
-  font-weight: 800;
-  margin-bottom: 3px;
-}
-.bar-track {
-  height: 7px;
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: 99px;
-  overflow: hidden;
-}
-.bar-fill {
-  height: 100%;
-  border-radius: 99px;
-  transition: width 0.25s ease, background 0.25s ease;
-}
+.bar-label { display: flex; justify-content: space-between; font-size: 0.68rem; font-weight: 800; margin-bottom: 3px; }
+.bar-track { height: 7px; background: rgba(255, 255, 255, 0.12); border-radius: 99px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease; }
 #hpFill { width: 100%; background: linear-gradient(90deg, #ff4764, #2ee59d); }
 #angerFill { width: 0%; background: linear-gradient(90deg, #ffd452, #ff3b5c); }
 
 .sound-btn {
   pointer-events: auto;
-  width: 34px;
-  height: 34px;
+  width: 34px; height: 34px;
   border-radius: 10px;
   border: 1px solid var(--border);
   background: rgba(12, 10, 18, 0.84);
@@ -114,7 +83,7 @@ html, body {
 .quest-pill {
   align-self: center;
   background: rgba(12, 10, 18, 0.86);
-  border: 1px solid rgba(245, 196, 81, 0.4);
+  border: 1px solid rgba(245, 196, 81, 0.42);
   color: var(--gold);
   font-size: 0.72rem;
   font-weight: 700;
@@ -128,36 +97,46 @@ html, body {
 .controls {
   position: absolute;
   bottom: calc(14px + env(safe-area-inset-bottom));
-  left: 14px;
-  right: 14px;
+  left: 14px; right: 14px;
   z-index: 10;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   pointer-events: none;
+  max-width: 540px;
+  margin: 0 auto;
 }
 .joystick {
   pointer-events: auto;
   position: relative;
-  width: 106px;
-  height: 106px;
+  width: 106px; height: 106px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
-  border: 2px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.09);
+  border: 2px solid rgba(255, 255, 255, 0.22);
   backdrop-filter: blur(4px);
   touch-action: none;
 }
 .joy-knob {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 44px;
-  height: 44px;
-  margin-left: -22px;
-  margin-top: -22px;
+  left: 50%; top: 50%;
+  width: 44px; height: 44px;
+  margin: -22px 0 0 -22px;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #fff, #c9bddb);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+.look-hint {
+  position: absolute;
+  bottom: calc(128px + env(safe-area-inset-bottom));
+  right: 16px;
+  z-index: 9;
+  background: rgba(12, 10, 18, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 99px;
+  padding: 4px 10px;
+  font-size: 0.68rem;
+  color: var(--muted);
   pointer-events: none;
 }
 .action-btn {
@@ -170,10 +149,8 @@ html, body {
   background: linear-gradient(135deg, #ffe28a, var(--gold));
   box-shadow: 0 8px 24px rgba(245, 196, 81, 0.45);
   cursor: pointer;
-  animation: popBtn 0.2s ease;
 }
 .action-btn:active { transform: scale(0.95); }
-@keyframes popBtn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
 /* ================= MODALS ================= */
 .overlay {
@@ -199,17 +176,12 @@ html, body {
 }
 .title-big {
   font-family: 'Bangers', cursive;
-  font-size: 2.35rem;
+  font-size: 2.3rem;
   letter-spacing: 0.06em;
   color: var(--gold);
   line-height: 1.05;
 }
-.sub {
-  color: var(--muted);
-  font-size: 0.88rem;
-  line-height: 1.5;
-  margin: 10px 0 18px;
-}
+.sub { color: var(--muted); font-size: 0.86rem; line-height: 1.5; margin: 10px 0 18px; }
 .btn-gold {
   width: 100%;
   border: none;
@@ -223,55 +195,32 @@ html, body {
 }
 .btn-gold:active { transform: scale(0.96); }
 
-/* Bread Picker */
-.bread-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 14px;
-}
+.bread-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
 .bread-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  display: flex; align-items: center; justify-content: space-between;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 11px 14px;
   color: var(--text);
-  font: 700 0.88rem 'Plus Jakarta Sans', sans-serif;
+  font: 700 0.86rem 'Plus Jakarta Sans', sans-serif;
   cursor: pointer;
-  text-align: left;
 }
 .bread-item:active { transform: scale(0.98); background: rgba(245, 196, 81, 0.2); }
 .bread-price { color: var(--gold); font-weight: 800; }
 
-/* Dialogue Modal */
 .dlg-card {
-  width: 100%;
-  max-width: 410px;
+  width: 100%; max-width: 410px;
   background: var(--panel);
   border: 1.5px solid rgba(245, 196, 81, 0.4);
   border-radius: 22px;
   padding: 18px 16px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
 }
-.habip-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
-}
+.habip-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .habip-ava {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: #2f2338;
-  border: 2px solid var(--gold);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.5rem;
+  width: 44px; height: 44px; border-radius: 50%;
+  background: #2f2338; border: 2px solid var(--gold);
+  display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
 }
 .habip-name { font-weight: 800; font-size: 0.95rem; color: var(--gold); }
 .habip-mood { font-size: 0.74rem; color: var(--muted); }
@@ -279,24 +228,19 @@ html, body {
   background: rgba(0, 0, 0, 0.35);
   border-radius: 14px;
   padding: 12px 14px;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   line-height: 1.45;
   margin-bottom: 12px;
 }
-.dlg-choices {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
+.dlg-choices { display: flex; flex-direction: column; gap: 8px; }
 .choice-btn {
-  width: 100%;
-  text-align: left;
+  width: 100%; text-align: left;
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 11px 13px;
   color: var(--text);
-  font: 600 0.83rem 'Plus Jakarta Sans', sans-serif;
+  font: 600 0.82rem 'Plus Jakarta Sans', sans-serif;
   line-height: 1.35;
   cursor: pointer;
 }
@@ -305,7 +249,7 @@ html, body {
 </head>
 <body>
 <div id="gameWrap">
-  <canvas id="gameCanvas"></canvas>
+  <canvas id="glCanvas"></canvas>
 
   <!-- HUD -->
   <div class="hud">
@@ -325,24 +269,26 @@ html, body {
     <div class="quest-pill" id="questPill">Tütüncü Mehmetefendi Cd. — Tarihi Göztepe Fırını'na yürü</div>
   </div>
 
+  <div class="look-hint hidden" id="lookHint">Ekrana basılı tutup etrafa bak 👆</div>
+
   <!-- Controls -->
   <div class="controls hidden" id="controls">
     <div class="joystick" id="joystick">
       <div class="joy-knob" id="joyKnob"></div>
     </div>
-    <button class="action-btn hidden" id="actionBtn">🚪 Fırına Gir</button>
+    <button class="action-btn hidden" id="actionBtn">🥖 Ekmek Seç</button>
   </div>
 
   <!-- Start Screen -->
   <div class="overlay" id="startOverlay">
     <div class="card">
-      <div style="font-size:2.6rem;margin-bottom:6px">🥖😤</div>
-      <h1 class="title-big">SADODENEYSEL</h1>
+      <div style="font-size:2.6rem;margin-bottom:6px">🥖🏙️</div>
+      <h1 class="title-big">SADODENEYSEL 3D</h1>
       <p class="sub">
-        <strong>Tütüncü Mehmetefendi Caddesi</strong>'ndesin. Amaç <strong>Tarihi Göztepe Fırını</strong>'na girip ekmeğini almak.<br><br>
-        Kasada saç sakal karışık <strong>Habip</strong> var. Saçma sapan laflar edip sinirlendirirsen seni fırından kovalıyor!
+        <strong>Tütüncü Mehmetefendi Caddesi</strong>'nde 3 boyutlu gez! Açık kapıdan <strong>Tarihi Göztepe Fırını</strong>'na girip ekmeğini al.<br><br>
+        Kasada saç sakal karışık <strong>Habip</strong> var. Saçma sapan sorular sorup sinirlendirirsen seni fırından kovalıyor!
       </p>
-      <button class="btn-gold" id="btnStart">🚶 Caddeye Çık</button>
+      <button class="btn-gold" id="btnStart">🚶 3D Caddeye Çık</button>
     </div>
   </div>
 
@@ -376,7 +322,7 @@ html, body {
     </div>
   </div>
 
-  <!-- End / Game Over / Win Overlay -->
+  <!-- End Overlay -->
   <div class="overlay hidden" id="endOverlay">
     <div class="card">
       <div id="endIcon" style="font-size:3rem;margin-bottom:6px">🏆</div>
@@ -387,16 +333,17 @@ html, body {
   </div>
 </div>
 
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 <script>
 (() => {
-  const canvas = document.getElementById('gameCanvas');
-  const ctx = canvas.getContext('2d');
+  const glCanvas = document.getElementById('glCanvas');
   const hpFill = document.getElementById('hpFill');
   const hpText = document.getElementById('hpText');
   const angerFill = document.getElementById('angerFill');
   const angerText = document.getElementById('angerText');
   const questPill = document.getElementById('questPill');
   const controls = document.getElementById('controls');
+  const lookHint = document.getElementById('lookHint');
   const actionBtn = document.getElementById('actionBtn');
 
   const startOverlay = document.getElementById('startOverlay');
@@ -404,6 +351,7 @@ html, body {
   const dlgOverlay = document.getElementById('dlgOverlay');
   const endOverlay = document.getElementById('endOverlay');
 
+  // ================= WEB AUDIO SFX =================
   let soundOn = true;
   let audioCtx = null;
   function getCtx() {
@@ -431,61 +379,254 @@ html, body {
     o.stop(t + dur + 0.02);
   }
   const sfx = {
-    step: () => playTone(125 + Math.random() * 25, 0.045, 'triangle', 0.045),
-    doorBell: () => {
-      playTone(659.25, 0.16, 'sine', 0.09, 0);
-      playTone(523.25, 0.24, 'sine', 0.09, 0.12);
-    },
-    breadPick: () => {
-      playTone(523.25, 0.08, 'triangle', 0.08, 0);
-      playTone(659.25, 0.11, 'triangle', 0.08, 0.07);
-    },
+    step: () => playTone(120 + Math.random() * 25, 0.045, 'triangle', 0.045),
+    doorBell: () => { playTone(659.25, 0.16, 'sine', 0.09, 0); playTone(523.25, 0.24, 'sine', 0.09, 0.12); },
+    breadPick: () => { playTone(523.25, 0.08, 'triangle', 0.08, 0); playTone(659.25, 0.11, 'triangle', 0.08, 0.07); },
     habipTalk: (ang) => {
       const f = ang >= 60 ? 140 : ang >= 30 ? 185 : 220;
       const tp = ang >= 60 ? 'sawtooth' : 'triangle';
-      playTone(f, 0.06, tp, 0.06, 0);
-      playTone(f * 1.15, 0.06, tp, 0.05, 0.07);
+      playTone(f, 0.06, tp, 0.06, 0); playTone(f * 1.15, 0.06, tp, 0.05, 0.07);
     },
-    angry: () => {
-      playTone(110, 0.16, 'sawtooth', 0.11, 0);
-      playTone(82, 0.24, 'sawtooth', 0.11, 0.1);
-    },
-    chaseBeat: () => {
-      playTone(150, 0.09, 'square', 0.07, 0);
-      playTone(210, 0.09, 'square', 0.06, 0.14);
-    },
-    evicted: () => {
-      [196, 185, 174.6, 164.8].forEach((f, i) => playTone(f, 0.18, 'sawtooth', 0.09, i * 0.15));
-    },
-    win: () => {
-      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.18, 'triangle', 0.1, i * 0.1));
-    },
+    angry: () => { playTone(110, 0.16, 'sawtooth', 0.11, 0); playTone(82, 0.24, 'sawtooth', 0.11, 0.1); },
+    chaseBeat: () => { playTone(150, 0.09, 'square', 0.07, 0); playTone(210, 0.09, 'square', 0.06, 0.14); },
+    evicted: () => { [196, 185, 174.6, 164.8].forEach((f, i) => playTone(f, 0.18, 'sawtooth', 0.09, i * 0.15)); },
+    win: () => { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.18, 'triangle', 0.1, i * 0.1)); },
   };
-
   document.getElementById('btnSound').onclick = () => {
     soundOn = !soundOn;
     document.getElementById('btnSound').textContent = soundOn ? '🔊' : '🔇';
   };
 
-  // ================= GAME STATE =================
-  let scene = 'street'; // 'street' | 'bakery'
+  // ================= THREE.JS 3D WORLD =================
+  const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x9ec4e6);
+  scene.fog = new THREE.Fog(0x9ec4e6, 22, 85);
+
+  const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 120);
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // Lights
+  scene.add(new THREE.HemisphereLight(0xdff0ff, 0x4b4844, 1.05));
+  const sun = new THREE.DirectionalLight(0xfff4de, 1.15);
+  sun.position.set(16, 28, 18);
+  scene.add(sun);
+
+  const bakeryLight = new THREE.PointLight(0xffbe6b, 2.2, 16);
+  bakeryLight.position.set(-11.5, 3.0, 0);
+  scene.add(bakeryLight);
+
+  function makeSignTex(bg, fg, title, sub = '', fontSize = 52) {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 160;
+    const x = c.getContext('2d');
+    x.fillStyle = bg;
+    x.fillRect(0, 0, 512, 160);
+    x.fillStyle = fg;
+    x.font = `900 ${fontSize}px sans-serif`;
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillText(title, 256, sub ? 64 : 80);
+    if (sub) {
+      x.font = 'italic 600 26px sans-serif';
+      x.fillStyle = '#e5dcc8';
+      x.fillText(sub, 256, 120);
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
+  function box(w, h, d, color, x, y, z) {
+    const m = new THREE.Mesh(
+      new THREE.BoxGeometry(w, h, d),
+      new THREE.MeshStandardMaterial({ color, roughness: 0.85 })
+    );
+    m.position.set(x, y, z);
+    scene.add(m);
+    return m;
+  }
+
+  // Ground: Sidewalks + Tütüncü Mehmetefendi Cd. Asphalt
+  box(9, 0.2, 95, 0x999288, -5.5, -0.1, 0); // Left sidewalk
+  box(10, 0.1, 95, 0x2f343d, 4, -0.15, 0);   // Asphalt road
+  box(8, 0.2, 95, 0x918a82, 13, -0.1, 0);    // Right sidewalk
+
+  // Dashed road center line
+  const lineMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
+  for (let z = -40; z <= 40; z += 4.5) {
+    const dash = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.02, 2.1), lineMat);
+    dash.position.set(4, -0.09, z);
+    scene.add(dash);
+  }
+
+  // 1. Göztepe Tren İstasyonu (z = -24)
+  box(6, 5.5, 11, 0xc2b8a3, -10.5, 2.75, -24);
+  const istSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(5.5, 1.4),
+    new THREE.MeshBasicMaterial({ map: makeSignTex('#4a3f38', '#f5e6c8', 'GÖZTEPE İSTASYONU', '', 38) })
+  );
+  istSign.rotation.y = Math.PI / 2;
+  istSign.position.set(-7.48, 4.2, -24);
+  scene.add(istSign);
+  // Turkish Flag
+  box(0.08, 3, 0.08, 0xd1d5db, -7.8, 6.8, -21);
+  box(0.05, 0.8, 1.3, 0xe63946, -7.8, 7.8, -20.3);
+
+  // 2. BARKER Kırtasiye (z = -14)
+  box(6, 6.5, 8, 0xe5e7eb, -10.5, 3.25, -14);
+  const barkerSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(6.8, 1.8),
+    new THREE.MeshBasicMaterial({ map: makeSignTex('#e5e7eb', '#1d4ed8', 'BARKER', 'OYUNCAK KİTAP KIRTASİYE', 68) })
+  );
+  barkerSign.rotation.y = Math.PI / 2;
+  barkerSign.position.set(-7.48, 4.2, -14);
+  scene.add(barkerSign);
+
+  // 3. Yalı Çiftliği (z = -7.2)
+  box(6, 6.5, 5.2, 0x242933, -10.5, 3.25, -7.2);
+  box(1.4, 0.25, 5.0, 0xb91c1c, -6.9, 2.8, -7.2); // Maroon awning
+  const yaliSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(4.4, 1.4),
+    new THREE.MeshBasicMaterial({ map: makeSignTex('#242933', '#ef4444', 'Yalı Çiftliği', '', 56) })
+  );
+  yaliSign.rotation.y = Math.PI / 2;
+  yaliSign.position.set(-7.48, 4.0, -7.2);
+  scene.add(yaliSign);
+
+  // 4. TARİHİ GÖZTEPE FIRINI (z = -4 .. +4, walkable interior at x = -16.5 .. -7.5!)
+  // Front wall with open doorway (z = -1.1 .. +1.1)
+  box(0.4, 3.6, 2.9, 0x262b34, -7.5, 1.8, -2.55); // Front left pillar
+  box(0.4, 3.6, 2.9, 0x262b34, -7.5, 1.8, 2.55);  // Front right pillar
+  box(0.4, 3.2, 8.0, 0x262b34, -7.5, 5.1, 0);     // 2nd floor facade
+  // Cream awnings
+  box(1.5, 0.2, 7.8, 0xd8d0c0, -6.7, 3.1, 0);
+  // Gold Sign
+  const firinSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(7.2, 1.6),
+    new THREE.MeshBasicMaterial({ map: makeSignTex('#1c2026', '#f5c451', 'TARİHİ GÖZTEPE FIRINI', 'Bir Asırlık Tecrübe', 38) })
+  );
+  firinSign.rotation.y = Math.PI / 2;
+  firinSign.position.set(-7.28, 4.05, 0);
+  scene.add(firinSign);
+
+  // Bakery Interior (Floor, Back/Side Walls, Ceiling)
+  box(9.5, 0.2, 8.4, 0x6b472c, -12.2, -0.05, 0); // Warm wood floor
+  box(9.5, 0.3, 8.4, 0x3b2a1e, -12.2, 3.65, 0);  // Ceiling
+  box(0.4, 3.8, 8.4, 0x4b3322, -16.8, 1.8, 0);   // Back wall
+  box(9.5, 3.8, 0.4, 0x4b3322, -12.2, 1.8, -4.1); // Left wall
+  box(9.5, 3.8, 0.4, 0x4b3322, -12.2, 1.8, 4.1);  // Right wall
+
+  // Bread Shelves inside Bakery (z = -3.3)
+  box(4.2, 2.2, 0.9, 0x3a2212, -13.5, 1.1, -3.3);
+  for (let bx = -15.0; bx <= -12.0; bx += 0.75) {
+    box(0.48, 0.24, 0.4, 0xd9944a, bx, 1.4, -3.1);
+    box(0.48, 0.24, 0.4, 0x9e6334, bx, 1.95, -3.1);
+  }
+
+  // Checkout Counter (Kasa)
+  box(1.1, 1.05, 3.2, 0x2c1e16, -13.6, 0.52, 1.6);
+  box(0.45, 0.35, 0.5, 0x9ca3af, -13.5, 1.22, 2.2); // Cash register
+
+  // Scooter & Green Crate outside Bakery
+  box(0.6, 0.7, 1.4, 0x1f2937, -5.2, 0.45, 2.6);
+  box(0.5, 0.45, 0.6, 0x15803d, -5.3, 0.25, 3.8);
+
+  // 5. İsmet Bey Meze (z = +8)
+  box(6, 5.5, 6.2, 0x331d12, -10.5, 2.75, 8);
+  const ismetSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(5.2, 1.4),
+    new THREE.MeshBasicMaterial({ map: makeSignTex('#331d12', '#f97316', 'İsmet Bey', 'MEZE & ŞARKÜTERİ', 52) })
+  );
+  ismetSign.rotation.y = Math.PI / 2;
+  ismetSign.position.set(-7.48, 3.6, 8);
+  scene.add(ismetSign);
+
+  // Across the street: Popeyes (x = +12, z = -12) & Mion & Plaza
+  box(6, 5.5, 9, 0x2a2d36, 13, 2.75, -12);
+  const popSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(6.5, 1.5),
+    new THREE.MeshBasicMaterial({ map: makeSignTex('#ea580c', '#ffffff', 'POPEYES', '', 60) })
+  );
+  popSign.rotation.y = -Math.PI / 2;
+  popSign.position.set(9.98, 3.6, -12);
+  scene.add(popSign);
+  // Orange patio umbrellas
+  for (let uz = -15; uz <= -9; uz += 3) {
+    const umb = new THREE.Mesh(new THREE.ConeGeometry(1.1, 0.7, 8), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
+    umb.position.set(9.2, 2.2, uz);
+    scene.add(umb);
+  }
+  // Tall Glass Plaza
+  box(7, 15, 14, 0x334155, 14, 7.5, 2);
+
+  // Red-white construction barriers near Tanzimat Sk.
+  for (let bz = -6; bz <= 6; bz += 2.6) {
+    box(0.4, 0.9, 1.8, Math.abs(bz) % 2 < 1 ? 0xef4444 : 0xf8fafc, 7.8, 0.45, bz);
+  }
+
+  // Animated 3D Cars on the road
+  const cars3D = [
+    { mesh: box(1.9, 1.1, 3.8, 0xe2e8f0, 2.4, 0.55, -25), speed: 0.11 },
+    { mesh: box(1.9, 1.1, 3.8, 0x475569, 5.6, 0.55, 25), speed: -0.13 },
+  ];
+
+  // ================= 3D HABIP CHARACTER =================
+  const habipGroup = new THREE.Group();
+  habipGroup.position.set(-14.6, 0, 1.6);
+  scene.add(habipGroup);
+
+  const hBody = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.95, 0.4), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+  hBody.position.y = 0.95;
+  habipGroup.add(hBody);
+
+  const hApron = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.75, 0.42), new THREE.MeshStandardMaterial({ color: 0xf5f2eb }));
+  hApron.position.y = 0.88;
+  habipGroup.add(hApron);
+
+  const hHeadMat = new THREE.MeshStandardMaterial({ color: 0xf1c29b });
+  const hHead = new THREE.Mesh(new THREE.SphereGeometry(0.26, 20, 20), hHeadMat);
+  hHead.position.y = 1.68;
+  habipGroup.add(hHead);
+
+  // Messy hair + beard
+  const hairMat = new THREE.MeshStandardMaterial({ color: 0x1d1410, roughness: 0.9 });
+  for (let i = 0; i < 6; i++) {
+    const spike = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.2, 6), hairMat);
+    spike.position.set((Math.random() - 0.5) * 0.24, 1.94, (Math.random() - 0.5) * 0.2);
+    spike.rotation.z = (Math.random() - 0.5) * 0.6;
+    habipGroup.add(spike);
+  }
+  const hBeard = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 14, 0, Math.PI * 2, Math.PI * 0.45, Math.PI * 0.55), hairMat);
+  hBeard.position.set(0, 1.63, 0.04);
+  habipGroup.add(hBeard);
+
+  // Baker's peel (shown when chasing)
+  const peel = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.06, 1.5), new THREE.MeshStandardMaterial({ color: 0xd9a05b }));
+  peel.position.set(0.45, 1.2, 0.55);
+  peel.visible = false;
+  habipGroup.add(peel);
+
+  // ================= GAMEPLAY & CONTROLS =================
   let mode = 'title'; // 'title' | 'play' | 'chase' | 'over' | 'win'
   let hp = 100;
   let anger = 0;
   let selectedBread = null;
   let selectedPrice = 0;
   let dlgStage = 0;
-  let shake = 0;
+  let wasInside = false;
 
-  const player = { x: 110, y: 120, vx: 0, vy: 0, dir: 1, walkT: 0 };
-  const habip = { x: 240, y: 130, chasing: false };
-  const cars = [
-    { x: 315, y: 100, speed: 1.7, color: '#d9dfe6' },
-    { x: 365, y: 600, speed: -2.0, color: '#5b6c82' },
-    { x: 315, y: 780, speed: 1.4, color: '#e5a93c' },
-  ];
+  const pState = { x: -3.2, z: -12, yaw: Math.PI * 0.85, pitch: -0.04, lastStep: 0 };
 
-  // ================= INPUT (JOYSTICK + KEYBOARD) =================
   const joy = { dx: 0, dy: 0, active: false };
   const joyEl = document.getElementById('joystick');
   const joyKnob = document.getElementById('joyKnob');
@@ -500,45 +641,35 @@ html, body {
     const oy = cy - (r.top + r.height / 2);
     const max = 34;
     const d = Math.hypot(ox, oy);
-    const clamped = Math.min(max, d);
-    const ang = Math.atan2(oy, ox);
-    const kx = Math.cos(ang) * clamped;
-    const ky = Math.sin(ang) * clamped;
+    const c = Math.min(max, d);
+    const a = Math.atan2(oy, ox);
+    const kx = Math.cos(a) * c;
+    const ky = Math.sin(a) * c;
     joyKnob.style.transform = `translate(${kx}px, ${ky}px)`;
     joy.dx = kx / max;
     joy.dy = ky / max;
   }
+  joyEl.addEventListener('pointerdown', (e) => { joy.active = true; joyEl.setPointerCapture(e.pointerId); updateJoy(e.clientX, e.clientY); });
+  joyEl.addEventListener('pointermove', (e) => { if (joy.active) updateJoy(e.clientX, e.clientY); });
+  const endJoy = () => { joy.active = false; joy.dx = 0; joy.dy = 0; joyKnob.style.transform = 'translate(0,0)'; };
+  joyEl.addEventListener('pointerup', endJoy);
+  joyEl.addEventListener('pointercancel', endJoy);
 
-  joyEl.addEventListener('pointerdown', (e) => {
-    joy.active = true;
-    joyEl.setPointerCapture(e.pointerId);
-    updateJoy(e.clientX, e.clientY);
+  // Touch/Mouse drag on 3D canvas to look around 360°
+  let lookDown = false, lx = 0, ly = 0;
+  glCanvas.addEventListener('pointerdown', (e) => { lookDown = true; lx = e.clientX; ly = e.clientY; });
+  glCanvas.addEventListener('pointermove', (e) => {
+    if (!lookDown) return;
+    const dx = e.clientX - lx;
+    const dy = e.clientY - ly;
+    lx = e.clientX;
+    ly = e.clientY;
+    pState.yaw -= dx * 0.0055;
+    pState.pitch = Math.max(-0.55, Math.min(0.55, pState.pitch - dy * 0.004));
+    lookHint.style.opacity = '0';
   });
-  joyEl.addEventListener('pointermove', (e) => {
-    if (joy.active) updateJoy(e.clientX, e.clientY);
-  });
-  const resetJoy = () => {
-    joy.active = false;
-    joy.dx = 0;
-    joy.dy = 0;
-    joyKnob.style.transform = 'translate(0,0)';
-  };
-  joyEl.addEventListener('pointerup', resetJoy);
-  joyEl.addEventListener('pointercancel', resetJoy);
-
-  // ================= RESIZE =================
-  let W = 420, H = 760;
-  function resize() {
-    const r = document.getElementById('gameWrap').getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(r.width * dpr);
-    canvas.height = Math.round(r.height * dpr);
-    W = r.width;
-    H = r.height;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  window.addEventListener('resize', resize);
-  resize();
+  glCanvas.addEventListener('pointerup', () => { lookDown = false; });
+  glCanvas.addEventListener('pointercancel', () => { lookDown = false; });
 
   function updateHud() {
     hp = Math.max(0, Math.min(100, hp));
@@ -547,24 +678,27 @@ html, body {
     hpText.textContent = hp;
     angerFill.style.width = `${anger}%`;
     angerText.textContent = `${anger}%`;
+    hHeadMat.color.setHex(anger >= 60 ? 0xff7070 : 0xf1c29b);
   }
 
   function resetGame() {
-    scene = 'street';
     mode = 'play';
     hp = 100;
     anger = 0;
     selectedBread = null;
     selectedPrice = 0;
     dlgStage = 0;
-    player.x = 125;
-    player.y = 140;
-    habip.x = 240;
-    habip.y = 130;
-    habip.chasing = false;
+    wasInside = false;
+    pState.x = -3.2;
+    pState.z = -12;
+    pState.yaw = Math.PI * 0.85;
+    pState.pitch = -0.04;
+    habipGroup.position.set(-14.6, 0, 1.6);
+    peel.visible = false;
     questPill.textContent = "Tütüncü Mehmetefendi Cd. — Tarihi Göztepe Fırını'na yürü";
     updateHud();
     controls.classList.remove('hidden');
+    lookHint.classList.remove('hidden');
     endOverlay.classList.add('hidden');
     breadOverlay.classList.add('hidden');
     dlgOverlay.classList.add('hidden');
@@ -576,7 +710,6 @@ html, body {
   };
   document.getElementById('btnRestart').onclick = resetGame;
 
-  // ================= BREAD PICKER =================
   document.querySelectorAll('.bread-item').forEach((btn) => {
     btn.onclick = () => {
       selectedBread = btn.dataset.bread;
@@ -587,30 +720,14 @@ html, body {
     };
   });
 
-  // ================= DIALOGUE SYSTEM =================
   function getDialogueStage(stage) {
     if (stage === 0) {
       return {
         habip: `Buyur kardeşim, ${selectedBread} almışsın. ${selectedPrice} TL tuttu.`,
         choices: [
-          {
-            text: `Kolay gelsin Habip usta, ${selectedBread} taze çıktı mı?`,
-            anger: -5,
-            hp: 0,
-            reply: 'Eyvallah, fırından yeni çıktı mis gibi.',
-          },
-          {
-            text: `Ben 50 TL'den almak istiyorum, pazarlık sünnettir!`,
-            anger: 45,
-            hp: -35,
-            reply: `${selectedPrice} TL'lik ekmeğe ne pazarlığı yapıyosun birader?!`,
-          },
-          {
-            text: `Bu benim ekmeğim değil, rüyamdaki ekmek daha çıtırdı!`,
-            anger: 55,
-            hp: -40,
-            reply: 'Sabah sabah benimle dalga mı geçiyosun sen?!',
-          },
+          { text: `Kolay gelsin Habip usta, ${selectedBread} taze çıktı mı?`, anger: -5, hp: 0, reply: 'Eyvallah, fırından yeni çıktı mis gibi.' },
+          { text: `Ben 50 TL'den almak istiyorum, pazarlık sünnettir!`, anger: 45, hp: -35, reply: `${selectedPrice} TL'lik ekmeğe ne pazarlığı yapıyosun birader?!` },
+          { text: `Bu benim ekmeğim değil, rüyamdaki ekmek daha çıtırdı!`, anger: 55, hp: -40, reply: 'Sabah sabah benimle dalga mı geçiyosun sen?!' },
         ],
       };
     }
@@ -618,48 +735,18 @@ html, body {
       return {
         habip: 'Başka bir isteğin var mı, kalabalık yapmayalım?',
         choices: [
-          {
-            text: 'Yok abim sağ olasın, kokusu sokağı sarmış zaten.',
-            anger: -5,
-            hp: 0,
-            reply: 'Sağ olasın, bizde işler böyledir.',
-          },
-          {
-            text: 'Ekşi mayanın kimlik fotokopisi var mı? Emin olamadım.',
-            anger: 45,
-            hp: -35,
-            reply: 'Mayanın kimliği mi olur lan?! Sabrımı zorlama!',
-          },
-          {
-            text: 'Kardeşim sakalın ekmeğe değmedi dimi?',
-            anger: 65,
-            hp: -45,
-            reply: 'NE DEDİN SEN?! Benim sakalıma mı laf ediyosun?!',
-          },
+          { text: 'Yok abim sağ olasın, kokusu sokağı sarmış zaten.', anger: -5, hp: 0, reply: 'Sağ olasın, bizde işler böyledir.' },
+          { text: 'Ekşi mayanın kimlik fotokopisi var mı? Emin olamadım.', anger: 45, hp: -35, reply: 'Mayanın kimliği mi olur lan?! Sabrımı zorlama!' },
+          { text: 'Kardeşim sakalın ekmeğe değmedi dimi?', anger: 65, hp: -45, reply: 'NE DEDİN SEN?! Benim sakalıma mı laf ediyosun?!' },
         ],
       };
     }
     return {
       habip: 'Tamam uzatma, ödemeyi nasıl yapacaksın?',
       choices: [
-        {
-          text: 'Buyur abim tam para, hayırlı işler!',
-          anger: 0,
-          hp: 0,
-          reply: 'Afiyet olsun kardeşim, yine bekleriz!',
-        },
-        {
-          text: 'Poşet 25 kuruşsa ekmeği kafamda taşırım!',
-          anger: 45,
-          hp: -35,
-          reply: 'Al ekmeğini kafanda taşı o zaman, dellendirme adamı!',
-        },
-        {
-          text: 'IBAN at yarın öğlen yollayayım, şimdi üstümde yok.',
-          anger: 65,
-          hp: -45,
-          reply: 'Burası banka mı lan?! ÇIK DIŞARI!!',
-        },
+        { text: 'Buyur abim tam para, hayırlı işler!', anger: 0, hp: 0, reply: 'Afiyet olsun kardeşim, yine bekleriz!' },
+        { text: 'Poşet 25 kuruşsa ekmeği kafamda taşırım!', anger: 45, hp: -35, reply: 'Al ekmeğini kafanda taşı o zaman, dellendirme adamı!' },
+        { text: 'IBAN at yarın öğlen yollayayım, şimdi üstümde yok.', anger: 65, hp: -45, reply: 'Burası banka mı lan?! ÇIK DIŞARI!!' },
       ],
     };
   }
@@ -672,10 +759,8 @@ html, body {
 
   function renderDialogue() {
     const data = getDialogueStage(dlgStage);
-    const ava = document.getElementById('habipAva');
-    const mood = document.getElementById('habipMood');
-    ava.textContent = anger >= 70 ? '🤬' : anger >= 35 ? '😠' : '🧔';
-    mood.textContent = anger >= 70 ? 'Durum: PATLAMAK ÜZERE!' : anger >= 35 ? 'Durum: Sinirleniyor' : 'Durum: Sakin';
+    document.getElementById('habipAva').textContent = anger >= 70 ? '🤬' : anger >= 35 ? '😠' : '🧔';
+    document.getElementById('habipMood').textContent = anger >= 70 ? 'Durum: PATLAMAK ÜZERE!' : anger >= 35 ? 'Durum: Sinirleniyor' : 'Durum: Sakin';
     document.getElementById('habipText').textContent = data.habip;
     sfx.habipTalk(anger);
 
@@ -689,24 +774,26 @@ html, body {
         anger += ch.anger;
         hp += ch.hp;
         updateHud();
-
-        if (ch.anger > 0) {
-          shake = 12;
-          sfx.angry();
-        } else {
-          sfx.breadPick();
-        }
+        if (ch.anger > 0) sfx.angry();
+        else sfx.breadPick();
 
         if (anger >= 100 || hp <= 0) {
           dlgOverlay.classList.add('hidden');
-          startChase();
+          mode = 'chase';
+          peel.visible = true;
+          questPill.textContent = '🚨 HABİP KOVALIYOR! FIRINDAN KAÇ!';
           return;
         }
-
         dlgStage++;
         if (dlgStage >= 3) {
           dlgOverlay.classList.add('hidden');
-          winGame();
+          mode = 'win';
+          controls.classList.add('hidden');
+          sfx.win();
+          document.getElementById('endIcon').textContent = '🥖🏆';
+          document.getElementById('endTitle').textContent = 'EKMEĞİ ALDIN!';
+          document.getElementById('endSub').textContent = `Habip'le kavga etmeden ${selectedBread} alıp Tarihi Göztepe Fırını'ndan çıktın!`;
+          endOverlay.classList.remove('hidden');
         } else {
           document.getElementById('habipText').textContent = ch.reply;
           setTimeout(renderDialogue, 550);
@@ -716,436 +803,116 @@ html, body {
     });
   }
 
-  function startChase() {
-    mode = 'chase';
-    habip.chasing = true;
-    habip.x = 240;
-    habip.y = 140;
-    questPill.textContent = '🚨 HABİP KOVALIYOR! FIRINDAN KAÇ!';
-    playTone(140, 0.35, 'sawtooth', 0.12);
-  }
-
-  function triggerEvicted() {
-    mode = 'over';
-    sfx.evicted();
-    controls.classList.add('hidden');
-    document.getElementById('endIcon').textContent = '🤬🧹';
-    document.getElementById('endTitle').textContent = 'KOVULDUN!';
-    document.getElementById('endSub').textContent =
-      "Habip fırın küreğiyle seni Tütüncü Mehmetefendi Caddesi'ne kadar kovaladı! Başlangıçtan tekrar dene.";
-    endOverlay.classList.remove('hidden');
-  }
-
-  function winGame() {
-    mode = 'win';
-    controls.classList.add('hidden');
-    sfx.win();
-    document.getElementById('endIcon').textContent = '🥖🏆';
-    document.getElementById('endTitle').textContent = 'EKMEĞİ ALDIN!';
-    document.getElementById('endSub').textContent =
-      `Habip'le kavga etmeden ${selectedBread} alıp Tarihi Göztepe Fırını'ndan çıktın!`;
-    endOverlay.classList.remove('hidden');
-  }
-
-  // ================= ACTION BUTTON =================
   let currentAction = null;
   actionBtn.onclick = () => {
-    if (currentAction === 'enter') {
-      scene = 'bakery';
-      player.x = 180;
-      player.y = 500;
-      questPill.textContent = selectedBread ? "Kasadaki Habip'le konuş" : 'Ekmek raflarından ekmek seç';
-      sfx.doorBell();
-    } else if (currentAction === 'exit') {
-      scene = 'street';
-      player.x = 175;
-      player.y = 485;
-      sfx.doorBell();
-      questPill.textContent = "Tütüncü Mehmetefendi Cd. — Tarihi Göztepe Fırını'na yürü";
-    } else if (currentAction === 'bread') {
-      breadOverlay.classList.remove('hidden');
-    } else if (currentAction === 'habip') {
+    if (currentAction === 'bread') breadOverlay.classList.remove('hidden');
+    else if (currentAction === 'habip') {
       if (!selectedBread) {
         questPill.textContent = 'Önce soldaki raflardan ekmek seç!';
-        playTone(220, 0.12, 'square', 0.07);
-      } else {
-        openDialogue();
-      }
+        sfx.angry();
+      } else openDialogue();
     }
   };
 
-  // ================= RENDERING =================
-  function drawPerson(x, y, shirt, hair, isHabip = false, angry = false, hasBread = false) {
-    ctx.save();
-    ctx.translate(x, y);
-    // Shadow
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    ctx.beginPath();
-    ctx.ellipse(0, 16, 13, 6, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Body
-    ctx.fillStyle = shirt;
-    ctx.beginPath();
-    ctx.roundRect(-10, -4, 20, 20, 6);
-    ctx.fill();
-
-    if (isHabip) {
-      // Baker apron
-      ctx.fillStyle = '#f5f2eb';
-      ctx.fillRect(-7, 0, 14, 16);
-      if (habip.chasing) {
-        // Baker peel (fırın küreği)
-        ctx.strokeStyle = '#c89b5e';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(10, 6);
-        ctx.lineTo(24, -14);
-        ctx.stroke();
-        ctx.fillStyle = '#deb887';
-        ctx.fillRect(19, -20, 10, 8);
-      }
-    } else if (hasBread) {
-      ctx.fillStyle = '#d99a4e';
-      ctx.fillRect(7, 2, 8, 11);
+  // ================= 3D LOOP =================
+  function animate() {
+    for (const c of cars3D) {
+      c.mesh.position.z += c.speed;
+      if (c.mesh.position.z > 38) c.mesh.position.z = -38;
+      if (c.mesh.position.z < -38) c.mesh.position.z = 38;
     }
 
-    // Head
-    ctx.fillStyle = angry ? '#ff7c7c' : '#f1c29b';
-    ctx.beginPath();
-    ctx.arc(0, -13, 10, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Hair (messy for Habip)
-    ctx.fillStyle = hair;
-    ctx.beginPath();
-    ctx.arc(0, -16, 10.5, Math.PI, 0);
-    ctx.fill();
-    if (isHabip) {
-      // Messy hair spikes + scruffy beard
-      ctx.beginPath();
-      ctx.moveTo(-7, -23); ctx.lineTo(-4, -29); ctx.lineTo(-1, -24);
-      ctx.lineTo(3, -29); ctx.lineTo(7, -22);
-      ctx.fill();
-      ctx.fillStyle = '#241a16';
-      ctx.beginPath();
-      ctx.arc(0, -10, 9.5, 0.15 * Math.PI, 0.85 * Math.PI);
-      ctx.fill();
-    }
-
-    // Eyes
-    ctx.fillStyle = '#18141c';
-    ctx.fillRect(-4, -14, 2, 2.5);
-    ctx.fillRect(2, -14, 2, 2.5);
-
-    if (angry) {
-      ctx.strokeStyle = '#900';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(-6, -17); ctx.lineTo(-2, -15);
-      ctx.moveTo(6, -17); ctx.lineTo(2, -15);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  function drawStreet(camY) {
-    // Sidewalk & Asphalt (Tütüncü Mehmetefendi Cd.)
-    ctx.fillStyle = '#938e88';
-    ctx.fillRect(0, 0, 210, 920);
-    ctx.fillStyle = '#363b45';
-    ctx.fillRect(210, 0, 210, 920);
-    ctx.fillStyle = '#8b857e';
-    ctx.fillRect(420, 0, 80, 920);
-
-    // Sidewalk curb & tiles
-    ctx.strokeStyle = 'rgba(0,0,0,0.12)';
-    ctx.lineWidth = 1;
-    for (let y = 0; y < 920; y += 28) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(210, y); ctx.stroke();
-    }
-    ctx.fillStyle = '#6f6a64';
-    ctx.fillRect(204, 0, 8, 920);
-
-    // Road dashed center line
-    ctx.strokeStyle = '#d9d9d9';
-    ctx.lineWidth = 3;
-    ctx.setLineDash([18, 16]);
-    ctx.beginPath(); ctx.moveTo(325, 0); ctx.lineTo(325, 920); ctx.stroke();
-    ctx.setLineDash([]);
-
-    // 1. Göztepe Tren İstasyonu (top left)
-    ctx.fillStyle = '#bdb5a7';
-    ctx.fillRect(8, 25, 132, 135);
-    ctx.fillStyle = '#4e3f38';
-    ctx.fillRect(26, 55, 28, 45);
-    ctx.fillRect(72, 55, 28, 45);
-    ctx.fillStyle = '#e63946';
-    ctx.fillRect(114, 34, 16, 11); // Turkish flag
-    ctx.fillStyle = '#2d2622';
-    ctx.font = 'bold 10px sans-serif';
-    ctx.fillText('GÖZTEPE İST.', 24, 42);
-
-    // 2. BARKER Kırtasiye
-    ctx.fillStyle = '#e8ecf2';
-    ctx.fillRect(8, 172, 132, 100);
-    ctx.fillStyle = '#1d4ed8';
-    ctx.font = '900 17px sans-serif';
-    ctx.fillText('BARKER', 32, 212);
-    ctx.fillStyle = '#475569';
-    ctx.font = 'bold 8px sans-serif';
-    ctx.fillText('OYUNCAK KİTAP KIRTASİYE', 18, 226);
-
-    // 3. Yalı Çiftliği
-    ctx.fillStyle = '#242933';
-    ctx.fillRect(8, 282, 132, 96);
-    ctx.fillStyle = '#b91c1c';
-    ctx.fillRect(14, 344, 126, 20);
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.ellipse(74, 316, 36, 18, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#dc2626';
-    ctx.font = 'italic 900 13px sans-serif';
-    ctx.fillText('Yalı Çiftliği', 38, 321);
-
-    // 4. TARİHİ GÖZTEPE FIRINI (Hero Building!)
-    ctx.fillStyle = '#282d36';
-    ctx.fillRect(6, 390, 146, 185);
-    // Gold sign
-    ctx.fillStyle = '#1c2026';
-    ctx.fillRect(10, 396, 138, 42);
-    ctx.fillStyle = '#f5c451';
-    ctx.font = '900 11px sans-serif';
-    ctx.fillText('TARİHİ GÖZTEPE FIRINI', 14, 417);
-    ctx.fillStyle = '#e5dcc8';
-    ctx.font = 'italic 9px sans-serif';
-    ctx.fillText('Bir Asırlık Tecrübe', 36, 432);
-
-    // Cream awnings
-    ctx.fillStyle = '#d8d0c0';
-    ctx.fillRect(12, 444, 136, 22);
-    ctx.fillStyle = '#2b2520';
-    ctx.font = 'bold 8px sans-serif';
-    ctx.fillText('GÖZTEPE EKMEK SİMİT', 24, 458);
-
-    // Warm glowing doorway
-    const glow = ctx.createRadialGradient(132, 495, 4, 132, 495, 44);
-    glow.addColorStop(0, 'rgba(255, 195, 85, 0.9)');
-    glow.addColorStop(1, 'rgba(255, 195, 85, 0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(90, 466, 70, 64);
-
-    ctx.fillStyle = '#ffbe55';
-    ctx.fillRect(115, 468, 34, 44);
-    // Red welcome mat
-    ctx.fillStyle = '#b91c1c';
-    ctx.fillRect(146, 478, 16, 24);
-
-    // Scooter & Green Bread Crate outside bakery
-    ctx.fillStyle = '#1f2937';
-    ctx.beginPath(); ctx.roundRect(166, 524, 18, 28, 6); ctx.fill();
-    ctx.fillStyle = '#15803d';
-    ctx.fillRect(170, 560, 16, 14);
-
-    // 5. İsmet Bey Meze
-    ctx.fillStyle = '#331d12';
-    ctx.fillRect(8, 586, 132, 110);
-    ctx.fillStyle = '#ea580c';
-    ctx.font = '900 15px sans-serif';
-    ctx.fillText('İsmet Bey', 26, 622);
-
-    // Across the street: Popeyes + Tanzimat Sk. barriers
-    ctx.fillStyle = '#ea580c';
-    ctx.fillRect(426, 180, 52, 120);
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 9px sans-serif';
-    ctx.fillText('POPEYES', 428, 210);
-
-    // Red-white construction barriers near Tanzimat Sk.
-    for (let by = 360; by <= 450; by += 30) {
-      ctx.fillStyle = by % 60 === 0 ? '#ef4444' : '#f8fafc';
-      ctx.fillRect(408, by, 14, 24);
-    }
-
-    // Passing cars
-    for (const c of cars) {
-      ctx.fillStyle = c.color;
-      ctx.beginPath();
-      ctx.roundRect(c.x, c.y, 34, 58, 8);
-      ctx.fill();
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(c.x + 4, c.y + 10, 26, 14);
-      ctx.fillRect(c.x + 4, c.y + 38, 26, 10);
-    }
-
-    // Street label
-    ctx.fillStyle = 'rgba(255,255,255,0.65)';
-    ctx.font = 'bold 11px sans-serif';
-    ctx.fillText('Tütüncü Mehmetefendi Cd.', 226, 30);
-  }
-
-  function drawBakery() {
-    // Warm wooden bakery floor
-    ctx.fillStyle = '#5c3c24';
-    ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = 'rgba(0,0,0,0.16)';
-    for (let y = 0; y < H; y += 36) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-    }
-
-    // Bread racks on the left
-    ctx.fillStyle = '#3b2414';
-    ctx.fillRect(16, 150, 96, 260);
-    const shelves = [
-      { y: 185, label: '🍞 Normal', col: '#e09f5a' },
-      { y: 255, label: '🥪 Tost', col: '#d48c46' },
-      { y: 325, label: '🌾 Karabuğday', col: '#8c5a32' },
-    ];
-    for (const s of shelves) {
-      ctx.fillStyle = s.col;
-      ctx.beginPath(); ctx.roundRect(26, s.y - 16, 76, 28, 8); ctx.fill();
-      ctx.fillStyle = '#fff5e1';
-      ctx.font = 'bold 10px sans-serif';
-      ctx.fillText(s.label, 28, s.y + 24);
-    }
-
-    // Checkout counter (Kasa)
-    ctx.fillStyle = '#2c1e16';
-    ctx.fillRect(175, 165, 160, 46);
-    ctx.fillStyle = '#9ca3af';
-    ctx.fillRect(280, 172, 34, 24); // Cash register
-    ctx.fillStyle = '#f5c451';
-    ctx.font = 'bold 11px sans-serif';
-    ctx.fillText('KASA — HABİP', 184, 192);
-
-    // Exit door at bottom
-    ctx.fillStyle = '#3b82f6';
-    ctx.fillRect(W / 2 - 42, H - 54, 84, 34);
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 12px sans-serif';
-    ctx.fillText('ÇIKIŞ 🚪', W / 2 - 26, H - 32);
-
-    // Habip
-    drawPerson(habip.x, habip.y, '#334155', '#1b1411', true, anger >= 50 || habip.chasing, false);
-  }
-
-  // ================= MAIN LOOP =================
-  function loop() {
     if (mode === 'play' || mode === 'chase') {
-      let mx = joy.dx;
-      let my = joy.dy;
-      if (keys['arrowleft'] || keys['a']) mx = -1;
-      if (keys['arrowright'] || keys['d']) mx = 1;
-      if (keys['arrowup'] || keys['w']) my = -1;
-      if (keys['arrowdown'] || keys['s']) my = 1;
+      let fwd = -joy.dy;
+      let strafe = joy.dx;
+      if (keys['w'] || keys['arrowup']) fwd = 1;
+      if (keys['s'] || keys['arrowdown']) fwd = -1;
+      if (keys['a'] || keys['arrowleft']) strafe = -1;
+      if (keys['d'] || keys['arrowright']) strafe = 1;
+      if (keys['q']) pState.yaw += 0.04;
+      if (keys['e']) pState.yaw -= 0.04;
 
-      const mag = Math.hypot(mx, my);
-      if (mag > 1) { mx /= mag; my /= mag; }
+      const mag = Math.hypot(fwd, strafe);
+      if (mag > 0.1) {
+        const spd = 0.085;
+        const nx = pState.x + (-Math.sin(pState.yaw) * fwd + Math.cos(pState.yaw) * strafe) * spd;
+        const nz = pState.z + (-Math.cos(pState.yaw) * fwd - Math.sin(pState.yaw) * strafe) * spd;
 
-      const spd = 2.7;
-      player.x += mx * spd;
-      player.y += my * spd;
-      const nowMs = performance.now();
-      if (mag > 0.15 && nowMs - (player.lastStep || 0) > 240) {
-        player.lastStep = nowMs;
-        sfx.step();
-      }
-
-      if (scene === 'street') {
-        player.x = Math.max(150, Math.min(202, player.x));
-        player.y = Math.max(40, Math.min(860, player.y));
-      } else {
-        player.x = Math.max(30, Math.min(W - 30, player.x));
-        player.y = Math.max(115, Math.min(H - 60, player.y));
-      }
-
-      // Cars move
-      for (const c of cars) {
-        c.y += c.speed;
-        if (c.y > 960) c.y = -70;
-        if (c.y < -80) c.y = 950;
-      }
-
-      // Chase logic
-      if (mode === 'chase') {
-        const nowC = performance.now();
-        if (nowC - (habip.lastBeat || 0) > 450) {
-          habip.lastBeat = nowC;
-          sfx.chaseBeat();
-        }
-        const dx = player.x - habip.x;
-        const dy = player.y - habip.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist > 1) {
-          habip.x += (dx / dist) * 2.95;
-          habip.y += (dy / dist) * 2.95;
-        }
-        if (scene === 'bakery' && player.y > H - 90) {
-          // Chased out onto street!
-          scene = 'street';
-          player.x = 175;
-          player.y = 485;
-          habip.x = 150;
-          habip.y = 485;
-          setTimeout(triggerEvicted, 750);
-        } else if (dist < 22) {
-          triggerEvicted();
-        }
-      }
-
-      // Contextual action button
-      currentAction = null;
-      actionBtn.classList.add('hidden');
-      if (mode === 'play') {
-        if (scene === 'street' && Math.hypot(player.x - 156, player.y - 490) < 46) {
-          currentAction = 'enter';
-          actionBtn.textContent = '🚪 Fırına Gir';
-          actionBtn.classList.remove('hidden');
-        } else if (scene === 'bakery') {
-          if (player.x < 145 && player.y > 140 && player.y < 425) {
-            currentAction = 'bread';
-            actionBtn.textContent = '🥖 Ekmek Seç';
-            actionBtn.classList.remove('hidden');
-          } else if (Math.hypot(player.x - 245, player.y - 225) < 62) {
-            currentAction = 'habip';
-            actionBtn.textContent = "💬 Habip'le Konuş";
-            actionBtn.classList.remove('hidden');
-          } else if (player.y > H - 105 && Math.abs(player.x - W / 2) < 65) {
-            currentAction = 'exit';
-            actionBtn.textContent = '🚶 Caddeye Çık';
-            actionBtn.classList.remove('hidden');
+        // Collision: keep inside street OR inside bakery through doorway (z in -1.1..1.1)
+        const inDoor = Math.abs(nz) < 1.15;
+        if (nx > -16.2 && nx < 8.5 && nz > -32 && nz < 22) {
+          if (nx >= -7.1 || (nx < -7.1 && Math.abs(nz) < 3.6 && (pState.x < -7.1 || inDoor))) {
+            pState.x = nx;
+            pState.z = nz;
           }
         }
+        const now = performance.now();
+        if (now - pState.lastStep > 240) { pState.lastStep = now; sfx.step(); }
       }
-    }
 
-    // Draw frame
-    ctx.clearRect(0, 0, W, H);
-    ctx.save();
-    if (shake > 0) {
-      ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
-      shake *= 0.85;
-      if (shake < 0.4) shake = 0;
-    }
+      const inside = pState.x < -7.5;
+      if (inside !== wasInside) {
+        wasInside = inside;
+        sfx.doorBell();
+        if (inside && mode === 'play') {
+          questPill.textContent = selectedBread ? "Kasadaki Habip'le konuş" : 'Ekmek raflarından ekmek seç';
+        }
+      }
 
-    if (scene === 'street') {
-      const camY = Math.max(0, Math.min(920 - H, player.y - H * 0.45));
-      ctx.translate(0, -camY);
-      drawStreet(camY);
+      // Habip looks at player
+      habipGroup.lookAt(pState.x, 0, pState.z);
+
       if (mode === 'chase') {
-        drawPerson(habip.x, habip.y, '#334155', '#1b1411', true, true, false);
+        const nowC = performance.now();
+        if (nowC - (habipGroup.userData.beat || 0) > 450) {
+          habipGroup.userData.beat = nowC;
+          sfx.chaseBeat();
+        }
+        const dx = pState.x - habipGroup.position.x;
+        const dz = pState.z - habipGroup.position.z;
+        const d = Math.hypot(dx, dz);
+        if (d > 0.2) {
+          habipGroup.position.x += (dx / d) * 0.095;
+          habipGroup.position.z += (dz / d) * 0.095;
+        }
+        if (d < 1.1 || pState.x > -4.5) {
+          mode = 'over';
+          controls.classList.add('hidden');
+          sfx.evicted();
+          document.getElementById('endIcon').textContent = '🤬🧹';
+          document.getElementById('endTitle').textContent = 'KOVULDUN!';
+          document.getElementById('endSub').textContent = "Habip fırın küreğiyle seni Tütüncü Mehmetefendi Caddesi'ne kadar kovaladı!";
+          endOverlay.classList.remove('hidden');
+        }
       }
-      drawPerson(player.x, player.y, '#3b82f6', '#221a16', false, false, mode === 'win');
-    } else {
-      drawBakery();
-      drawPerson(player.x, player.y, '#3b82f6', '#221a16', false, false, Boolean(selectedBread));
+
+      // Contextual Action Button inside bakery
+      currentAction = null;
+      actionBtn.classList.add('hidden');
+      if (mode === 'play' && inside) {
+        const dBread = Math.hypot(pState.x - -13.5, pState.z - -2.2);
+        const dHabip = Math.hypot(pState.x - -12.6, pState.z - 1.6);
+        if (dBread < 2.3) {
+          currentAction = 'bread';
+          actionBtn.textContent = '🥖 Ekmek Seç';
+          actionBtn.classList.remove('hidden');
+        } else if (dHabip < 2.4) {
+          currentAction = 'habip';
+          actionBtn.textContent = "💬 Habip'le Konuş";
+          actionBtn.classList.remove('hidden');
+        }
+      }
     }
 
-    ctx.restore();
-    requestAnimationFrame(loop);
+    camera.position.set(pState.x, 1.65, pState.z);
+    camera.rotation.order = 'YXZ';
+    camera.rotation.y = pState.yaw;
+    camera.rotation.x = pState.pitch;
+
+    renderer.render(scene, camera);
+    requestAnimationFrame(animate);
   }
-  requestAnimationFrame(loop);
+  requestAnimationFrame(animate);
 })();
 </script>
 </body>
