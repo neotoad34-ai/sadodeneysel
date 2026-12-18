@@ -93,6 +93,80 @@ html, body {
 }
 .action-btn:active { transform: scale(0.95); }
 
+/* ================= BIG SPEECH BUBBLE DIALOGUE ================= */
+#dlgBubbleWrap {
+  position: absolute;
+  left: 12px; right: 12px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 28;
+  max-width: 440px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: auto;
+}
+.speech-bubble {
+  position: relative;
+  background: #fffdf8;
+  color: #18131f;
+  border-radius: 24px;
+  padding: 18px 20px;
+  border: 3px solid #18131f;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  animation: bubblePop 0.2s ease;
+}
+.speech-bubble::before {
+  content: '';
+  position: absolute;
+  top: -16px;
+  left: 36px;
+  border-width: 0 14px 16px 14px;
+  border-style: solid;
+  border-color: transparent transparent #18131f transparent;
+}
+.speech-bubble::after {
+  content: '';
+  position: absolute;
+  top: -11px;
+  left: 39px;
+  border-width: 0 11px 12px 11px;
+  border-style: solid;
+  border-color: transparent transparent #fffdf8 transparent;
+}
+@keyframes bubblePop { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.bubble-who {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #b45309;
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.bubble-text {
+  font-size: 1.08rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #18131f;
+}
+.dlg-choices { display: flex; flex-direction: column; gap: 7px; }
+.choice-btn {
+  width: 100%; text-align: left;
+  background: rgba(16, 14, 24, 0.92);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  border-radius: 15px;
+  padding: 13px 15px;
+  color: #fff;
+  font: 700 0.9rem 'Plus Jakarta Sans', sans-serif;
+  line-height: 1.3;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+.choice-btn:active { transform: scale(0.97); background: #2c243d; }
+
 /* ================= MODALS ================= */
 .overlay {
   position: absolute; inset: 0; z-index: 30;
@@ -123,29 +197,6 @@ html, body {
 }
 .bread-item:active { transform: scale(0.98); background: rgba(245, 196, 81, 0.2); }
 .bread-price { color: var(--gold); font-weight: 800; }
-
-.dlg-card {
-  width: 100%; max-width: 410px; background: var(--panel);
-  border: 1.5px solid rgba(245, 196, 81, 0.4); border-radius: 22px; padding: 18px 16px;
-}
-.habip-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-.habip-ava {
-  width: 44px; height: 44px; border-radius: 50%; background: #2f2338;
-  border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
-}
-.habip-name { font-weight: 800; font-size: 0.95rem; color: var(--gold); }
-.habip-mood { font-size: 0.74rem; color: var(--muted); }
-.habip-text {
-  background: rgba(0, 0, 0, 0.35); border-radius: 14px; padding: 12px 14px;
-  font-size: 0.88rem; line-height: 1.45; margin-bottom: 12px;
-}
-.dlg-choices { display: flex; flex-direction: column; gap: 8px; }
-.choice-btn {
-  width: 100%; text-align: left; background: rgba(255, 255, 255, 0.07);
-  border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px;
-  color: var(--text); font: 600 0.82rem 'Plus Jakarta Sans', sans-serif; line-height: 1.35; cursor: pointer;
-}
-.choice-btn:active { transform: scale(0.98); background: rgba(255, 255, 255, 0.15); }
 </style>
 </head>
 <body>
@@ -178,13 +229,25 @@ html, body {
     <button class="action-btn hidden" id="actionBtn">🥖 Ekmek Seç</button>
   </div>
 
+  <!-- Big Speech Bubble Dialogue (no dark overlay, 3D Habip stays visible!) -->
+  <div id="dlgBubbleWrap" class="hidden">
+    <div class="speech-bubble">
+      <div class="bubble-who">
+        <span id="habipMood">🧔 Habip (Sakin)</span>
+        <span id="dlgStep">1 / 3</span>
+      </div>
+      <div class="bubble-text" id="habipText">Hoş geldin, ne vereyim?</div>
+    </div>
+    <div class="dlg-choices" id="dlgChoices"></div>
+  </div>
+
   <div class="overlay" id="startOverlay">
     <div class="card">
       <div style="font-size:2.6rem;margin-bottom:6px">🥖🏙️</div>
       <h1 class="title-big">SADODENEYSEL 3D</h1>
       <p class="sub">
-        <strong>Tütüncü Mehmetefendi Caddesi</strong>'nde birebir gerçek fotoğraflarla 3D gez! Açık kapıdan <strong>Tarihi Göztepe Fırını</strong>'na girip ekmeğini al.<br><br>
-        Kasada saç sakal karışık <strong>Habip</strong> var. Saçma sapan sorular sorup sinirlendirirsen seni fırından kovalıyor!
+        <strong>Tütüncü Mehmetefendi Caddesi</strong>'nde 3D gez! <strong>Tarihi Göztepe Fırını</strong>'na girip ekmeğini al.<br><br>
+        Kasada saç sakal karışık <strong>Habip</strong> var. 3 soruda sinirlendirirsen seni fırından kovalıyor!
       </p>
       <button class="btn-gold" id="btnStart">🚶 3D Caddeye Çık</button>
     </div>
@@ -201,20 +264,6 @@ html, body {
         <button class="bread-item" data-bread="Köy Ekşi Mayalı" data-price="75"><span>🥖 Köy Ekşi Mayalı</span><span class="bread-price">75 TL</span></button>
         <button class="bread-item" data-bread="Çıtır Simit" data-price="20"><span>🥯 Çıtır Simit</span><span class="bread-price">20 TL</span></button>
       </div>
-    </div>
-  </div>
-
-  <div class="overlay hidden" id="dlgOverlay">
-    <div class="dlg-card">
-      <div class="habip-head">
-        <div class="habip-ava" id="habipAva">🧔</div>
-        <div>
-          <div class="habip-name">Habip (Kasiyer)</div>
-          <div class="habip-mood" id="habipMood">Durum: Sakin</div>
-        </div>
-      </div>
-      <div class="habip-text" id="habipText">Hoş geldin, ne vereyim?</div>
-      <div class="dlg-choices" id="dlgChoices"></div>
     </div>
   </div>
 
@@ -243,7 +292,7 @@ html, body {
 
   const startOverlay = document.getElementById('startOverlay');
   const breadOverlay = document.getElementById('breadOverlay');
-  const dlgOverlay = document.getElementById('dlgOverlay');
+  const dlgBubbleWrap = document.getElementById('dlgBubbleWrap');
   const endOverlay = document.getElementById('endOverlay');
 
   // ================= WEB AUDIO SFX =================
@@ -292,7 +341,7 @@ html, body {
     document.getElementById('btnSound').textContent = soundOn ? '🔊' : '🔇';
   };
 
-  // ================= THREE.JS PHOTOREALISTIC 3D WORLD =================
+  // ================= THREE.JS TRUE 3D GÖZTEPE CITY =================
   const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -313,7 +362,6 @@ html, body {
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
-  // Natural Istanbul Daylight + Soft Shadows
   scene.add(new THREE.HemisphereLight(0xeef7ff, 0x4f4a44, 1.15));
   const sun = new THREE.DirectionalLight(0xfff5e4, 1.35);
   sun.position.set(20, 36, 22);
@@ -328,16 +376,6 @@ html, body {
   const bakeryLight2 = new THREE.PointLight(0xffcf87, 3.2, 16);
   bakeryLight2.position.set(-12.5, 3.1, 1.8);
   scene.add(bakeryLight2);
-
-  // Texture Helpers
-  const texLoader = new THREE.TextureLoader();
-  function loadCroppedTex(url, u0, v0, u1, v1) {
-    const t = texLoader.load(url);
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.offset.set(u0, v0);
-    t.repeat.set(u1 - u0, v1 - v0);
-    return t;
-  }
 
   function makeAsphaltTex() {
     const c = document.createElement('canvas'); c.width = 512; c.height = 512;
@@ -373,13 +411,8 @@ html, body {
     const x = c.getContext('2d');
     x.fillStyle = baseCol; x.fillRect(0, 0, 256, 256);
     x.strokeStyle = darkCol; x.lineWidth = 10;
-    for (let i = 30; i < 230; i += 48) {
-      x.beginPath(); x.moveTo(i, 30); x.lineTo(i + 45, 220); x.stroke();
-    }
-    for (let i = 0; i < 400; i++) {
-      x.fillStyle = 'rgba(255,245,220,0.14)';
-      x.fillRect(Math.random() * 256, Math.random() * 256, 3, 3);
-    }
+    for (let i = 30; i < 230; i += 48) { x.beginPath(); x.moveTo(i, 30); x.lineTo(i + 45, 220); x.stroke(); }
+    for (let i = 0; i < 400; i++) { x.fillStyle = 'rgba(255,245,220,0.14)'; x.fillRect(Math.random() * 256, Math.random() * 256, 3, 3); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     return t;
   }
@@ -439,77 +472,83 @@ html, body {
   }
   [-30, -18, -6, 6, 18, 30].forEach((z) => { addLamp(-1.2, z); addTree(9.6, z); });
 
-  // Photo-Textured Skyline Backdrop (Tanzimat Sk. & Distant Istanbul)
-  const skyPlane = new THREE.Mesh(
-    new THREE.PlaneGeometry(46, 22),
-    new THREE.MeshBasicMaterial({ map: loadCroppedTex('tex_skyline.jpg', 0.53, 0.20, 0.98, 0.88) })
-  );
-  skyPlane.position.set(16, 11, -46);
-  scene.add(skyPlane);
-
-  // 1. Göztepe Tren İstasyonu (Real Photo Crop!)
-  box(6, 5.8, 11, 0xc2b8a3, -10.5, 2.9, -24);
-  const istFacade = new THREE.Mesh(
-    new THREE.PlaneGeometry(11, 5.8),
-    new THREE.MeshStandardMaterial({ map: loadCroppedTex('tex_istasyon.jpg', 0.54, 0.34, 0.79, 0.88), roughness: 0.85 })
-  );
-  istFacade.rotation.y = Math.PI / 2; istFacade.position.set(-7.48, 2.9, -24); scene.add(istFacade);
-  box(0.9, 18, 0.9, 0xe5e0d5, -13, 9, -30); // Minaret
-
-  // 2. BARKER & Yalı Çiftliği (Real Photo Crop!)
-  box(6, 6.5, 13.2, 0x242933, -10.5, 3.25, -10.6);
-  const barkerFacade = new THREE.Mesh(
-    new THREE.PlaneGeometry(13.2, 6.5),
-    new THREE.MeshStandardMaterial({ map: loadCroppedTex('tex_barker.jpg', 0.22, 0.26, 0.76, 0.78), roughness: 0.82 })
-  );
-  barkerFacade.rotation.y = Math.PI / 2; barkerFacade.position.set(-7.48, 3.25, -10.6); scene.add(barkerFacade);
-  box(1.4, 0.22, 5.0, 0xb91c1c, -6.9, 2.8, -6.8); // Yalı Çiftliği 3D Awning
-
-  // 3. TARİHİ GÖZTEPE FIRINI (Real Photo Upper + Open 3D Doorway!)
-  box(0.4, 3.6, 2.9, 0x262b34, -7.5, 1.8, -2.55);
-  box(0.4, 3.6, 2.9, 0x262b34, -7.5, 1.8, 2.55);
-  box(0.4, 3.2, 8.0, 0x262b34, -7.5, 5.1, 0);
-  const firinUpper = new THREE.Mesh(
-    new THREE.PlaneGeometry(8.0, 3.2),
-    new THREE.MeshStandardMaterial({ map: loadCroppedTex('tex_firin.jpg', 0.28, 0.50, 0.74, 0.92), roughness: 0.8 })
-  );
-  firinUpper.rotation.y = Math.PI / 2; firinUpper.position.set(-7.28, 5.1, 0); scene.add(firinUpper);
-  box(1.5, 0.2, 7.8, 0xd8d0c0, -6.7, 3.1, 0);
-
-  // 4. İsmet Bey Meze (Real Photo Crop!)
-  box(6, 5.5, 6.2, 0x331d12, -10.5, 2.75, 8);
-  const ismetFacade = new THREE.Mesh(
-    new THREE.PlaneGeometry(6.2, 5.5),
-    new THREE.MeshStandardMaterial({ map: loadCroppedTex('tex_firin.jpg', 0.77, 0.22, 0.99, 0.82), roughness: 0.85 })
-  );
-  ismetFacade.rotation.y = Math.PI / 2; ismetFacade.position.set(-7.48, 2.75, 8); scene.add(ismetFacade);
-
-  // Across the street: Popeyes, Mion & Glass Plaza (Real Photo Crop!)
-  box(6, 12, 20, 0x2a2d36, 13.5, 6, -4);
-  const popFacade = new THREE.Mesh(
-    new THREE.PlaneGeometry(20, 12),
-    new THREE.MeshStandardMaterial({ map: loadCroppedTex('tex_popeyes.jpg', 0.42, 0.22, 0.86, 0.92), roughness: 0.6 })
-  );
-  popFacade.rotation.y = -Math.PI / 2; popFacade.position.set(10.48, 6, -4); scene.add(popFacade);
-  for (let uz = -15; uz <= -9; uz += 3) {
-    box(0.08, 2.2, 0.08, 0x334155, 9.2, 1.1, uz);
-    const umb = new THREE.Mesh(new THREE.ConeGeometry(1.1, 0.7, 8), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
-    umb.position.set(9.2, 2.3, uz); scene.add(umb);
+  // Real 3D Istanbul Apartment Buildings with 3D Balconies
+  const aptCols = [0x8c7a6b, 0xa3998d, 0x6e7b8b, 0x9c8370];
+  for (let i = 0; i < 9; i++) {
+    const h = 15 + (i % 3) * 4;
+    const zPos = -42 + i * 11;
+    box(10, h, 10.5, aptCols[i % 4], -22, h / 2, zPos);
+    box(10, h + 2, 10.5, aptCols[(i + 1) % 4], 23, (h + 2) / 2, zPos);
+    // 3D Balconies
+    for (let by = 4.5; by < h - 1; by += 3.5) {
+      box(0.9, 0.9, 3.2, 0xe2e8f0, -16.8, by, zPos - 2);
+      box(0.9, 0.9, 3.2, 0xe2e8f0, 17.8, by, zPos + 2);
+    }
   }
 
-  // ================= BAKERY INTERIOR & TEXTURED 3D BREADS =================
+  // 1. Göztepe Tren İstasyonu + 3D Mosque Dome & Minaret (z = -24)
+  box(6, 5.8, 11, 0xc2b8a3, -10.5, 2.9, -24);
+  for (let wz = -27; wz <= -21; wz += 3) {
+    box(0.2, 2.4, 1.4, 0x3b2f2a, -7.45, 2.5, wz);
+  }
+  const istSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(5.5, 1.2),
+    new THREE.MeshBasicMaterial({ map: makeSignTex('#4a3f38', '#f5e6c8', 'GÖZTEPE İSTASYONU', '', 38) })
+  );
+  istSign.rotation.y = Math.PI / 2; istSign.position.set(-7.42, 4.7, -24); scene.add(istSign);
+  box(0.08, 3, 0.08, 0xd1d5db, -7.8, 7.2, -21);
+  box(0.05, 0.8, 1.3, 0xe63946, -7.8, 8.2, -20.3);
+  // 3D Mosque Dome & Minaret
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(2.6, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x64748b }));
+  dome.position.set(-13, 6.2, -31); scene.add(dome);
+  box(0.9, 18, 0.9, 0xe5e0d5, -12, 9, -33);
+  const spire = new THREE.Mesh(new THREE.ConeGeometry(0.65, 3.2, 12), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+  spire.position.set(-12, 19.6, -33); scene.add(spire);
+
+  // 2. BARKER Kırtasiye (z = -14)
+  box(6, 6.5, 8, 0xe5e7eb, -10.5, 3.25, -14);
+  box(0.2, 2.6, 6.6, 0xbae6fd, -7.45, 1.5, -14); // Glass vitrine
+  const barkerSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(6.8, 1.6),
+    new THREE.MeshBasicMaterial({ map: makeSignTex('#ffffff', '#1d4ed8', 'BARKER', 'OYUNCAK KİTAP KIRTASİYE', 66) })
+  );
+  barkerSign.rotation.y = Math.PI / 2; barkerSign.position.set(-7.42, 4.0, -14); scene.add(barkerSign);
+
+  // 3. Yalı Çiftliği (z = -7.2)
+  box(6, 6.5, 5.2, 0x242933, -10.5, 3.25, -7.2);
+  box(1.4, 0.22, 5.0, 0xb91c1c, -6.9, 2.8, -7.2);
+  const yaliSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(4.4, 1.3),
+    new THREE.MeshBasicMaterial({ map: makeSignTex('#242933', '#ef4444', 'Yalı Çiftliği', '', 54) })
+  );
+  yaliSign.rotation.y = Math.PI / 2; yaliSign.position.set(-7.42, 4.0, -7.2); scene.add(yaliSign);
+
+  // 4. TARİHİ GÖZTEPE FIRINI (z = -4 .. +4, walkable interior x = -16.5 .. -7.5)
+  box(0.4, 3.6, 2.9, 0x262b34, -7.5, 1.8, -2.55);
+  box(0.4, 3.6, 2.9, 0x262b34, -7.5, 1.8, 2.55);
+  box(0.4, 3.4, 8.0, 0x262b34, -7.5, 5.2, 0);
+  for (let wz = -3.0; wz <= 3.0; wz += 1.5) {
+    box(0.46, 1.1, 0.8, 0xf8fafc, -7.48, 5.5, wz);
+    box(0.48, 0.85, 0.58, 0x1e293b, -7.46, 5.5, wz);
+  }
+  box(1.5, 0.2, 7.8, 0xd8d0c0, -6.7, 3.1, 0);
+  const firinSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(7.2, 1.45),
+    new THREE.MeshBasicMaterial({ map: makeSignTex('#1c2026', '#f5c451', 'TARİHİ GÖZTEPE FIRINI', 'Bir Asırlık Tecrübe', 38) })
+  );
+  firinSign.rotation.y = Math.PI / 2; firinSign.position.set(-7.26, 4.1, 0); scene.add(firinSign);
+
+  // Bakery Interior & Textured 3D Breads
   box(9.5, 0.2, 8.4, 0x9c6b43, -12.2, -0.05, 0);
   box(9.5, 0.3, 8.4, 0x5c3c24, -12.2, 3.65, 0);
   box(0.4, 3.8, 8.4, 0x6b442a, -16.8, 1.8, 0);
   box(9.5, 3.8, 0.4, 0x6b442a, -12.2, 1.8, -4.1);
   box(9.5, 3.8, 0.4, 0x6b442a, -12.2, 1.8, 4.1);
 
-  // Glowing Brick Stone Oven on Back Wall
   box(1.2, 2.4, 2.6, 0x7c2d12, -16.1, 1.2, -1.6);
   const fire = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.7, 1.1), new THREE.MeshBasicMaterial({ color: 0xff6b1a }));
   fire.position.set(-15.45, 0.85, -1.6); scene.add(fire);
 
-  // Bread Shelves + Textured 3D Breads
   box(4.8, 2.3, 1.0, 0x3a2212, -12.8, 1.15, -3.2);
   const breadSign = new THREE.Mesh(
     new THREE.PlaneGeometry(4.4, 0.9),
@@ -535,11 +574,42 @@ html, body {
     simit.rotation.x = Math.PI / 2; simit.position.set(-10.5, sy, -2.82); scene.add(simit);
   }
 
-  // Checkout Counter & Scooter/Crate
   box(1.1, 1.05, 3.2, 0x2c1e16, -13.6, 0.52, 1.6);
   box(0.45, 0.35, 0.5, 0x9ca3af, -13.5, 1.22, 2.2);
   box(0.65, 0.75, 1.45, 0x1f2937, -5.2, 0.48, 2.6);
   box(0.5, 0.45, 0.6, 0x15803d, -5.3, 0.25, 3.8);
+
+  // 5. İsmet Bey Meze (z = +8)
+  box(6, 5.5, 6.2, 0x331d12, -10.5, 2.75, 8);
+  box(1.2, 0.2, 5.8, 0xea580c, -6.9, 2.7, 8);
+  const ismetSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(5.2, 1.4),
+    new THREE.MeshBasicMaterial({ map: makeSignTex('#331d12', '#f97316', 'İsmet Bey', 'MEZE & ŞARKÜTERİ', 52) })
+  );
+  ismetSign.rotation.y = Math.PI / 2; ismetSign.position.set(-7.42, 3.7, 8); scene.add(ismetSign);
+
+  // Across the street: Popeyes + Orange Umbrellas + 6-Story Blue-Glass Plaza + Crane
+  box(6, 5.5, 9, 0x2a2d36, 13.5, 2.75, -12);
+  const popSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(6.5, 1.5),
+    new THREE.MeshBasicMaterial({ map: makeSignTex('#ea580c', '#ffffff', 'POPEYES', '', 60) })
+  );
+  popSign.rotation.y = -Math.PI / 2; popSign.position.set(10.48, 3.6, -12); scene.add(popSign);
+  for (let uz = -15; uz <= -9; uz += 3) {
+    box(0.08, 2.2, 0.08, 0x334155, 9.2, 1.1, uz);
+    const umb = new THREE.Mesh(new THREE.ConeGeometry(1.1, 0.7, 8), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
+    umb.position.set(9.2, 2.3, uz); scene.add(umb);
+  }
+  box(7, 16, 14, 0x334155, 14, 8, 2);
+  for (let py = 3; py <= 13; py += 2.5) {
+    box(0.15, 1.4, 12, 0x7dd3fc, 10.46, py, 2);
+  }
+  box(0.7, 24, 0.7, 0xeab308, 15, 12, -24);
+  box(14, 0.7, 0.7, 0xeab308, 10, 23.5, -24);
+
+  for (let bz = -6; bz <= 6; bz += 2.6) {
+    box(0.4, 0.9, 1.8, Math.abs(bz) % 2 < 1 ? 0xef4444 : 0xf8fafc, 8.2, 0.45, bz);
+  }
 
   // Detailed 3D Cars
   function makeCar(color, x, z) {
@@ -646,7 +716,7 @@ html, body {
     questPill.textContent = "Tütüncü Mehmetefendi Cd. — Tarihi Göztepe Fırını'na yürü";
     updateHud();
     controls.classList.remove('hidden'); lookHint.classList.remove('hidden');
-    endOverlay.classList.add('hidden'); breadOverlay.classList.add('hidden'); dlgOverlay.classList.add('hidden');
+    endOverlay.classList.add('hidden'); breadOverlay.classList.add('hidden'); dlgBubbleWrap.classList.add('hidden');
   }
 
   document.getElementById('btnStart').onclick = () => { startOverlay.classList.add('hidden'); resetGame(); };
@@ -660,43 +730,50 @@ html, body {
     };
   });
 
+  // Short & Punchy Speech Bubble Dialogue (Max 3 Questions)
   function getDialogueStage(stage) {
     if (stage === 0) {
       return {
-        habip: `Buyur kardeşim, ${selectedBread} almışsın. ${selectedPrice} TL tuttu.`,
+        habip: `${selectedBread} ${selectedPrice} TL.`,
         choices: [
-          { text: `Kolay gelsin Habip usta, ${selectedBread} taze çıktı mı?`, anger: -5, hp: 0, reply: 'Eyvallah, fırından yeni çıktı mis gibi.' },
-          { text: `Ben 50 TL'den almak istiyorum, pazarlık sünnettir!`, anger: 45, hp: -35, reply: `${selectedPrice} TL'lik ekmeğe ne pazarlığı yapıyosun birader?!` },
-          { text: `Bu benim ekmeğim değil, rüyamdaki ekmek daha çıtırdı!`, anger: 55, hp: -40, reply: 'Sabah sabah benimle dalga mı geçiyosun sen?!' },
+          { text: 'Kolay gelsin usta, taze mi?', anger: -5, hp: 0 },
+          { text: "Ben 50 TL'den alırım!", anger: 45, hp: -35 },
+          { text: 'Bu benim ekmeğim değil!', anger: 55, hp: -40 },
         ],
       };
     }
     if (stage === 1) {
       return {
-        habip: 'Başka bir isteğin var mı, kalabalık yapmayalım?',
+        habip: 'Başka bi şey var mı?',
         choices: [
-          { text: 'Yok abim sağ olasın, kokusu sokağı sarmış zaten.', anger: -5, hp: 0, reply: 'Sağ olasın, bizde işler böyledir.' },
-          { text: 'Ekşi mayanın kimlik fotokopisi var mı? Emin olamadım.', anger: 45, hp: -35, reply: 'Mayanın kimliği mi olur lan?! Sabrımı zorlama!' },
-          { text: 'Kardeşim sakalın ekmeğe değmedi dimi?', anger: 65, hp: -45, reply: 'NE DEDİN SEN?! Benim sakalıma mı laf ediyosun?!' },
+          { text: 'Yok abim, mis gibi kokuyor.', anger: -5, hp: 0 },
+          { text: 'Mayanın kimliği var mı?', anger: 45, hp: -35 },
+          { text: 'Sakalın ekmeğe değdi mi?', anger: 65, hp: -45 },
         ],
       };
     }
     return {
-      habip: 'Tamam uzatma, ödemeyi nasıl yapacaksın?',
+      habip: 'Nasıl ödeyeceksin?',
       choices: [
-        { text: 'Buyur abim tam para, hayırlı işler!', anger: 0, hp: 0, reply: 'Afiyet olsun kardeşim, yine bekleriz!' },
-        { text: 'Poşet 25 kuruşsa ekmeği kafamda taşırım!', anger: 45, hp: -35, reply: 'Al ekmeğini kafanda taşı o zaman, dellendirme adamı!' },
-        { text: 'IBAN at yarın öğlen yollayayım, şimdi üstümde yok.', anger: 65, hp: -45, reply: 'Burası banka mı lan?! ÇIK DIŞARI!!' },
+        { text: 'Buyur tam para, hayırlı işler!', anger: 0, hp: 0 },
+        { text: 'Poşet paralıysa kafamda taşırım!', anger: 45, hp: -35 },
+        { text: 'IBAN at yarın yollayayım.', anger: 65, hp: -45 },
       ],
     };
   }
 
-  function openDialogue() { dlgStage = 0; renderDialogue(); dlgOverlay.classList.remove('hidden'); }
+  function openDialogue() {
+    dlgStage = 0;
+    controls.classList.add('hidden');
+    renderDialogue();
+    dlgBubbleWrap.classList.remove('hidden');
+  }
 
   function renderDialogue() {
     const data = getDialogueStage(dlgStage);
-    document.getElementById('habipAva').textContent = anger >= 70 ? '🤬' : anger >= 35 ? '😠' : '🧔';
-    document.getElementById('habipMood').textContent = anger >= 70 ? 'Durum: PATLAMAK ÜZERE!' : anger >= 35 ? 'Durum: Sinirleniyor' : 'Durum: Sakin';
+    document.getElementById('habipMood').textContent =
+      anger >= 70 ? '🤬 Habip (PATLIYOR!)' : anger >= 35 ? '😠 Habip (Sinirli)' : '🧔 Habip (Sakin)';
+    document.getElementById('dlgStep').textContent = `${dlgStage + 1} / 3`;
     document.getElementById('habipText').textContent = data.habip;
     sfx.habipTalk(anger);
 
@@ -709,22 +786,22 @@ html, body {
         anger += ch.anger; hp += ch.hp; updateHud();
         if (ch.anger > 0) sfx.angry(); else sfx.breadPick();
         if (anger >= 100 || hp <= 0) {
-          dlgOverlay.classList.add('hidden');
+          dlgBubbleWrap.classList.add('hidden');
+          controls.classList.remove('hidden');
           mode = 'chase'; peel.visible = true;
           questPill.textContent = '🚨 HABİP KOVALIYOR! FIRINDAN KAÇ!';
           return;
         }
         dlgStage++;
         if (dlgStage >= 3) {
-          dlgOverlay.classList.add('hidden');
-          mode = 'win'; controls.classList.add('hidden'); sfx.win();
+          dlgBubbleWrap.classList.add('hidden');
+          mode = 'win'; sfx.win();
           document.getElementById('endIcon').textContent = '🥖🏆';
           document.getElementById('endTitle').textContent = 'EKMEĞİ ALDIN!';
-          document.getElementById('endSub').textContent = `Habip'le kavga etmeden ${selectedBread} alıp Tarihi Göztepe Fırını'ndan çıktın!`;
+          document.getElementById('endSub').textContent = `Habip'le kavga etmeden ${selectedBread} alıp çıktın!`;
           endOverlay.classList.remove('hidden');
         } else {
-          document.getElementById('habipText').textContent = ch.reply;
-          setTimeout(renderDialogue, 550);
+          renderDialogue();
         }
       };
       box.appendChild(b);
